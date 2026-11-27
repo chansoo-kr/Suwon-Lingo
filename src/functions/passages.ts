@@ -1,0 +1,118 @@
+import { notFound } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import {
+	MAX_CONTENT_LENGTH,
+	MAX_SENTENCE_LENGTH,
+	MAX_SENTENCES,
+	MAX_TITLE_LENGTH,
+	splitIntoSentences,
+} from "@/lib/text";
+import type { PassageDetail, PassageSummary } from "@/lib/types";
+import { authMiddleware } from "@/server/auth-middleware";
+
+const idInput = z.object({ id: z.uuid() });
+
+/** Every passage of the signed-in user with its study counters, newest first. */
+export const listPassages = createServerFn({ method: "GET" })
+	.middleware([authMiddleware])
+	.handler(async ({ context }): Promise<PassageSummary[]> => {
+		const { data, error } = await context.supabase
+			.from("passage_overview")
+			.select(
+				"id, title, excerpt, created_at, sentence_count, new_count, due_count, learned_count",
+			)
+			.order("created_at", { ascending: false });
+		if (error) throw new Error("Could not load your passages");
+
+		return (data ?? []).map((row) => ({
+			id: row.id,
+			title: row.title,
+			excerpt: row.excerpt,
+			createdAt: row.created_at,
+			sentenceCount: row.sentence_count,
+			newCount: row.new_count,
+			dueCount: row.due_count,
+			learnedCount: row.learned_count,
+		}));
+	});
+
+/** One passage with its sentences and the word forms the learner has saved. */
+export const getPassage = createServerFn({ method: "GET" })
+	.middleware([authMiddleware])
+	.validator((data: unknown) => idInput.parse(data))
+	.handler(async ({ context, data }): Promise<PassageDetail> => {
+		const { supabase } = context;
+		const [passage, sentences, vocabulary] = await Promise.all([
+			supabase
+				.from("passages")
+				.select("id, title, created_at")
+				.eq("id", data.id)
+				.maybeSingle(),
+			supabase
+				.from("sentences")
+				.select("id, paragraph, position, text, box, reviews")
+				.eq("passage_id", data.id)
+				.order("position"),
+			supabase.from("vocabulary").select("forms"),
+		]);
+		if (passage.error || sentences.error || vocabulary.error) {
+			throw new Error("Could not load this passage");
+		}
+		// Row level security hides other users' passages, so "not yours" is "not found".
+		if (!passage.data) throw notFound();
+
+		return {
+			id: passage.data.id,
+			title: passage.data.title,
+			createdAt: passage.data.created_at,
+			sentences: sentences.data ?? [],
+			savedForms: (vocabulary.data ?? []).flatMap((row) => row.forms ?? []),
+		};
+	});
+
+const createInput = z.object({
+	title: z.string().trim().min(1).max(MAX_TITLE_LENGTH),
+	content: z.string().trim().min(1).max(MAX_CONTENT_LENGTH),
+});
+
+/** Splits a new passage into sentences and stores both in one transaction. */
+export const createPassage = createServerFn({ method: "POST" })
+	.middleware([authMiddleware])
+	.validator((data: unknown) => createInput.parse(data))
+	.handler(async ({ context, data }) => {
+		const sentences = splitIntoSentences(data.content);
+		if (sentences.length === 0) {
+			throw new Error("The passage has no sentences");
+		}
+		if (sentences.length > MAX_SENTENCES) {
+			throw new Error(
+				`A passage can hold up to ${MAX_SENTENCES} sentences. Split it into parts.`,
+			);
+		}
+		if (
+			sentences.some((sentence) => sentence.text.length > MAX_SENTENCE_LENGTH)
+		) {
+			throw new Error("One of the sentences is too long to practice");
+		}
+
+		const { data: id, error } = await context.supabase.rpc("create_passage", {
+			p_title: data.title,
+			p_content: data.content,
+			p_sentences: sentences,
+		});
+		if (error || !id) throw new Error("Could not save the passage");
+		return { id: id as string };
+	});
+
+export const deletePassage = createServerFn({ method: "POST" })
+	.middleware([authMiddleware])
+	.validator((data: unknown) => idInput.parse(data))
+	.handler(async ({ context, data }) => {
+		const { error } = await context.supabase
+			.from("passages")
+			.delete()
+			.eq("id", data.id);
+		if (error) throw new Error("Could not delete the passage");
+		return { ok: true };
+	});

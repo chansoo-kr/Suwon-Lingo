@@ -1,0 +1,129 @@
+# Suwon Lingo
+
+Study English from passages you choose. Add a text, tap any word for its meaning, origin,
+synonyms and antonyms, then rebuild each sentence from shuffled pieces until it stays.
+
+## How studying works
+
+1. **Add a passage.** The text is split into sentences on the server and stored with them in
+   one transaction. The form previews the split before you save.
+2. **Read and tap.** Every word is tappable. Its card shows pronunciation, definitions, Korean
+   equivalents where the dictionary has them, the word's origin, synonyms and antonyms. Inflected
+   forms resolve to their base word ("running" opens "run"). A word you look up is saved to
+   your vocabulary with the sentence it came from, and stays marked in the text.
+3. **Rebuild from memory.** Each sentence becomes an arrangement quiz with the previous sentence
+   as the cue. New sentences come in phrase-sized pieces; as a sentence moves up the review
+   boxes the pieces shrink to single words.
+4. **Review on a schedule.** The first attempt at a sentence decides its next review:
+
+   | Result | What happens |
+   | --- | --- |
+   | Rebuilt on the first check, no help | Up one box: 1, 3, 7, 14, then 30 days |
+   | Rebuilt after a wrong check or after listening | Stays in its box, back within a day |
+   | Answer shown | Back to the first box, due again in 10 minutes |
+
+   Sentences that needed help come back once more at the end of the same session.
+
+Listening uses the browser's built-in speech synthesis, so no audio leaves the device.
+
+## Stack
+
+- [TanStack Start](https://tanstack.com/start) (React 19, Vite, file-based routing, server functions)
+- [Supabase](https://supabase.com) for Postgres and OAuth sign-in
+- [shadcn/ui](https://ui.shadcn.com) on Radix, Tailwind CSS 4
+- Word data from [freedictionaryapi.com](https://freedictionaryapi.com) and the
+  [Wiktionary](https://en.wiktionary.org) API. Both are free and need no key; content is
+  CC BY-SA.
+
+## Privacy model
+
+- Supabase is only reached from the server. The browser never receives a Supabase key or token;
+  the session lives in HTTP-only cookies.
+- Every table has row level security with owner-only policies, the `anon` role has no access,
+  and every server function checks the session before touching data.
+- Sign-in is OAuth only. Discord is active; Google is prepared and switched off in
+  `src/lib/auth-providers.ts` and `supabase/config.jsonc`.
+
+## Setup
+
+Requirements: pnpm, and Docker for the local Supabase stack. pnpm downloads the Node version
+pinned in `package.json` on its own.
+
+```bash
+pnpm install
+cp .env.example .env
+```
+
+### 1. Discord application
+
+1. Create an application at <https://discord.com/developers/applications>.
+2. Under **OAuth2**, copy the client ID and client secret.
+3. Add a redirect URL: `http://127.0.0.1:54321/auth/v1/callback` for local development, and
+   `https://<project-ref>.supabase.co/auth/v1/callback` for a hosted project.
+
+### 2a. Local Supabase
+
+```bash
+cp supabase/.env.example supabase/.env   # fill in the Discord client ID and secret
+pnpm db:start                            # starts the stack and applies the migrations
+pnpm exec supabase status                # prints the API URL and the publishable key
+```
+
+Put the URL and the publishable key into `.env`.
+
+### 2b. Hosted Supabase
+
+```bash
+pnpm exec supabase login
+pnpm exec supabase link --project-ref <project-ref>
+pnpm db:push                             # applies supabase/migrations to the project
+```
+
+In the dashboard:
+
+- **Authentication > Sign In / Providers**: enable Discord with the client ID and secret, and
+  disable the Email provider.
+- **Authentication > URL Configuration**: set the site URL to the app's origin and add
+  `<origin>/auth/callback` to the redirect URLs.
+
+Put the project URL and the publishable key into `.env`. Never use the secret key here.
+
+### 3. Run
+
+```bash
+pnpm dev        # http://localhost:3000
+```
+
+## Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `pnpm dev` | Development server on port 3000 |
+| `pnpm build` / `pnpm preview` | Production build and local preview |
+| `pnpm check` | Biome lint and format check |
+| `pnpm typecheck` | TypeScript |
+| `pnpm db:start` / `pnpm db:stop` | Local Supabase stack |
+| `pnpm db:new <name>` | Create a new migration file |
+| `pnpm db:reset` | Rebuild the local database from the migrations |
+| `pnpm db:push` | Apply pending migrations to the linked project |
+
+## Project layout
+
+```
+src/
+  routes/            pages: login, auth callback, and the signed-in area under _app
+  functions/         server functions (auth, passages, study, vocabulary)
+  server/            server-only code: Supabase client, auth middleware, dictionary lookup
+  components/        app shell, passage reader, word card, sentence quiz, shadcn/ui
+  lib/               shared text logic (sentence splitting, tiles), types, formatting
+supabase/
+  migrations/        database schema, row level security and functions
+  config.jsonc       local stack and auth provider configuration
+```
+
+## Enabling Google sign-in later
+
+1. Create OAuth credentials in Google Cloud and add the same Supabase callback URL.
+2. Enable the Google provider in the Supabase dashboard, or set `auth.external.google.enabled`
+   to `true` in `supabase/config.jsonc` and add the credentials to `supabase/.env`.
+3. Set `google.enabled` to `true` in `src/lib/auth-providers.ts`.
