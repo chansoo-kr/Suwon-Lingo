@@ -14,7 +14,8 @@ permissions:
 env:
   IMAGE: suwon-lingo
   CONTAINER: suwon-lingo
-  HOST_PORT: ${{ vars.HOST_PORT || '3000' }}
+  APP_DOMAIN: ${{ vars.APP_DOMAIN }}
+  TRAEFIK_NETWORK: proxy
 
 jobs:
   deploy:
@@ -31,15 +32,22 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
-          SITE_URL: ${{ vars.SITE_URL }}
         run: |
+          : "${APP_DOMAIN:?APP_DOMAIN variable is not set}"
           : "${SUPABASE_URL:?SUPABASE_URL secret is not set}"
           : "${SUPABASE_PUBLISHABLE_KEY:?SUPABASE_PUBLISHABLE_KEY secret is not set}"
+          export SITE_URL="https://$APP_DOMAIN"
           docker rm --force "$CONTAINER" 2>/dev/null || true
           docker run --detach \
             --name "$CONTAINER" \
             --restart unless-stopped \
-            --publish "$HOST_PORT:3000" \
+            --network "$TRAEFIK_NETWORK" \
+            --label traefik.enable=true \
+            --label "traefik.docker.network=$TRAEFIK_NETWORK" \
+            --label "traefik.http.routers.$CONTAINER.rule=Host(\`$APP_DOMAIN\`)" \
+            --label "traefik.http.routers.$CONTAINER.entrypoints=websecure" \
+            --label "traefik.http.routers.$CONTAINER.service=$CONTAINER" \
+            --label "traefik.http.services.$CONTAINER.loadbalancer.server.port=3000" \
             --env SUPABASE_URL \
             --env SUPABASE_PUBLISHABLE_KEY \
             --env SITE_URL \
