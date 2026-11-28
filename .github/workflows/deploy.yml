@@ -1,8 +1,7 @@
 name: Deploy
 
+# Runs only when started by hand: Actions tab > Deploy > Run workflow.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
