@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { createPassage } from "@/functions/passages";
-import { plural } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/context";
 import {
 	MAX_CONTENT_LENGTH,
 	MAX_SENTENCES,
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_app/passages/new")({
 });
 
 function NewPassagePage() {
+	const { t } = useI18n();
 	const router = useRouter();
 	const createFn = useServerFn(createPassage);
 	const [title, setTitle] = useState("");
@@ -51,10 +52,8 @@ function NewPassagePage() {
 				to: "/passages/$passageId",
 				params: { passageId: id },
 			});
-		} catch (error) {
-			toast.error(
-				error instanceof Error ? error.message : "Could not save the passage",
-			);
+		} catch {
+			toast.error(t.newPassage.saveFailed);
 			setIsSaving(false);
 		}
 	};
@@ -62,20 +61,20 @@ function NewPassagePage() {
 	return (
 		<div className="flex flex-col gap-8">
 			<PageHeader
-				title="New passage"
-				description="Paste the text you want to study. It stays private to your account"
+				title={t.newPassage.title}
+				description={t.newPassage.description}
 			/>
 
 			<div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
 				<form onSubmit={handleSubmit} className="flex flex-col gap-6">
 					<div className="flex flex-col gap-2">
-						<Label htmlFor="title">Title</Label>
+						<Label htmlFor="title">{t.newPassage.fieldTitle}</Label>
 						<Input
 							id="title"
 							value={title}
 							onChange={(event) => setTitle(event.target.value)}
 							maxLength={MAX_TITLE_LENGTH}
-							placeholder="Hwaseong in April"
+							placeholder={t.newPassage.titlePlaceholder}
 							autoComplete="off"
 							className="h-10 text-[15px] md:text-[15px]"
 							required
@@ -84,7 +83,7 @@ function NewPassagePage() {
 
 					<div className="flex flex-col gap-2">
 						<div className="flex items-baseline justify-between gap-4">
-							<Label htmlFor="content">Passage</Label>
+							<Label htmlFor="content">{t.newPassage.fieldPassage}</Label>
 							<span className="text-[13px] leading-5 text-muted-foreground tabular-nums">
 								{content.length.toLocaleString("en-US")} /{" "}
 								{MAX_CONTENT_LENGTH.toLocaleString("en-US")}
@@ -92,10 +91,11 @@ function NewPassagePage() {
 						</div>
 						<Textarea
 							id="content"
+							lang="en"
 							value={content}
 							onChange={(event) => setContent(event.target.value)}
 							maxLength={MAX_CONTENT_LENGTH}
-							placeholder="Paste English text"
+							placeholder={t.newPassage.contentPlaceholder}
 							spellCheck={false}
 							className="min-h-[360px] resize-y p-4 font-serif text-[18px] leading-8 md:text-[18px]"
 							required
@@ -109,7 +109,7 @@ function NewPassagePage() {
 							className="px-4"
 							disabled={!canSave}
 						>
-							{isSaving ? "Saving" : "Save passage"}
+							{isSaving ? t.newPassage.saving : t.newPassage.save}
 						</Button>
 						<Button
 							asChild
@@ -117,7 +117,7 @@ function NewPassagePage() {
 							size="lg"
 							className="px-4 text-subtle"
 						>
-							<Link to="/">Cancel</Link>
+							<Link to="/">{t.newPassage.cancel}</Link>
 						</Button>
 					</div>
 				</form>
@@ -125,7 +125,7 @@ function NewPassagePage() {
 				<aside className="flex flex-col gap-4 lg:sticky lg:top-8 lg:max-h-[calc(100vh-64px)] lg:self-start">
 					<div className="flex flex-col gap-1">
 						<h2 className="text-[15px] leading-[22px] font-medium">
-							How it will be split
+							{t.newPassage.splitTitle}
 						</h2>
 						<p
 							className={`text-[14px] leading-5 ${
@@ -133,14 +133,17 @@ function NewPassagePage() {
 							}`}
 						>
 							{sentences.length === 0
-								? "Each sentence becomes one arrangement quiz"
+								? t.newPassage.splitHint
 								: tooManySentences
-									? `${plural(sentences.length, "sentence")}. The limit is ${MAX_SENTENCES}, split the text into parts`
-									: plural(sentences.length, "sentence")}
+									? t.newPassage.tooMany(sentences.length, MAX_SENTENCES)
+									: t.newPassage.sentences(sentences.length)}
 						</p>
 					</div>
 					{sentences.length > 0 && (
-						<ol className="flex flex-col overflow-y-auto rounded-xl border bg-card">
+						<ol
+							lang="en"
+							className="flex flex-col overflow-y-auto rounded-xl border bg-card"
+						>
 							{sentences.map((sentence, index) => (
 								<li
 									// The list is rebuilt from the text on every change; order is its identity.

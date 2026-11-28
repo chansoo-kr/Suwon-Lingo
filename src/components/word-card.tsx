@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Check, Plus, Volume2 } from "lucide-react";
+import { ArrowLeft, Check, Highlighter, Volume2 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { lookupWord, removeWord, saveWord } from "@/functions/vocabulary";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useI18n } from "@/lib/i18n/context";
 import { canSpeak, speak } from "@/lib/speech";
 import { normalizeWord } from "@/lib/text";
 import type { DictionaryEntry, WordLookup } from "@/lib/types";
@@ -25,15 +26,17 @@ export interface WordSelection {
 }
 
 interface WordLookupOptions {
-	/** Called when a word ends up saved or removed, so the reader can update its marks. */
+	/** Called when a word turns out to be saved, gets saved, or is removed, so marks can follow. */
 	onSavedChange?: (form: string, saved: boolean) => void;
 }
 
 /**
  * Drives a word card: the current selection, its dictionary lookup, and saving or removing the
- * word. Related words (synonyms, antonyms) open on top of the selection and can be stepped back.
+ * word. Opening a card never saves anything; only the Save button does. Related words (synonyms,
+ * antonyms) open on top of the selection and can be stepped back.
  */
 export function useWordLookup({ onSavedChange }: WordLookupOptions = {}) {
+	const { t } = useI18n();
 	const queryClient = useQueryClient();
 	const lookupFn = useServerFn(lookupWord);
 	const saveFn = useServerFn(saveWord);
@@ -42,17 +45,11 @@ export function useWordLookup({ onSavedChange }: WordLookupOptions = {}) {
 
 	const selection = trail.at(-1) ?? null;
 	const form = selection ? normalizeWord(selection.word) : "";
-	const queryKey = ["word", form, selection?.sentenceId ?? null] as const;
+	const queryKey = ["word", form] as const;
 
 	const query = useQuery({
 		queryKey,
-		queryFn: () =>
-			lookupFn({
-				data: {
-					word: selection?.word ?? "",
-					sentenceId: selection?.sentenceId,
-				},
-			}),
+		queryFn: () => lookupFn({ data: { word: selection?.word ?? "" } }),
 		enabled: selection !== null && form.length > 0,
 		staleTime: Number.POSITIVE_INFINITY,
 		retry: false,
@@ -70,12 +67,13 @@ export function useWordLookup({ onSavedChange }: WordLookupOptions = {}) {
 	};
 
 	const save = useMutation({
-		mutationFn: () => saveFn({ data: { word: form } }),
+		mutationFn: () =>
+			saveFn({ data: { word: form, sentenceId: selection?.sentenceId } }),
 		onSuccess: (result) => {
 			setSaved(result.savedId);
 			onSavedChange?.(form, true);
 		},
-		onError: () => toast.error("Could not save the word"),
+		onError: () => toast.error(t.word.saveFailed),
 	});
 
 	const remove = useMutation({
@@ -90,7 +88,7 @@ export function useWordLookup({ onSavedChange }: WordLookupOptions = {}) {
 			});
 			onSavedChange?.(form, false);
 		},
-		onError: () => toast.error("Could not remove the word"),
+		onError: () => toast.error(t.word.removeFailed),
 	});
 
 	return {
@@ -158,6 +156,7 @@ function EntryBody({
 	entry: DictionaryEntry;
 	controller: WordLookupController;
 }) {
+	const { t } = useI18n();
 	const { selection, form, query, canGoBack } = controller;
 	const savedId = query.data?.found ? query.data.savedId : null;
 	const speakable = canSpeak();
@@ -172,18 +171,18 @@ function EntryBody({
 						className="-ml-1 flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-md px-1 text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2"
 					>
 						<ArrowLeft className="size-4" strokeWidth={1.5} />
-						Back
+						{t.word.back}
 					</button>
 				)}
 				<div className="flex items-start justify-between gap-3">
 					<h2 className="font-serif text-[32px] leading-9 font-medium break-words text-foreground">
-						<span className="marked">{entry.word}</span>
+						<span className={savedId ? "marked" : undefined}>{entry.word}</span>
 					</h2>
 					{speakable && (
 						<Button
 							variant="outline"
 							size="icon"
-							aria-label={`Listen to ${entry.word}`}
+							aria-label={t.word.listenTo(entry.word)}
 							onClick={() => speak(entry.word, { rate: 0.85 })}
 						>
 							<Volume2 strokeWidth={1.5} />
@@ -203,12 +202,41 @@ function EntryBody({
 						)}
 					</p>
 				)}
+				<div className="pt-2">
+					{savedId ? (
+						<Button
+							variant="outline"
+							size="lg"
+							aria-pressed="true"
+							disabled={controller.isSaving}
+							onClick={controller.remove}
+							className="border-transparent bg-mark-soft px-3 hover:bg-mark"
+						>
+							<Check strokeWidth={1.5} />
+							{t.word.saved}
+						</Button>
+					) : (
+						<Button
+							variant="outline"
+							size="lg"
+							aria-pressed="false"
+							disabled={controller.isSaving}
+							onClick={controller.save}
+							className="px-3"
+						>
+							<Highlighter strokeWidth={1.5} />
+							{t.word.save}
+						</Button>
+					)}
+				</div>
 			</header>
 
 			<div className="flex flex-col gap-4">
 				{entry.parts.map((part) => (
 					<section key={part.partOfSpeech} className="flex flex-col gap-2">
-						<SectionLabel>{part.partOfSpeech}</SectionLabel>
+						<SectionLabel>
+							{t.word.partOfSpeech(part.partOfSpeech)}
+						</SectionLabel>
 						<ol className="flex flex-col gap-3">
 							{part.senses.map((sense, index) => (
 								<li
@@ -219,7 +247,9 @@ function EntryBody({
 										{index + 1}
 									</span>
 									<div className="flex flex-col gap-1">
-										<p className="text-foreground">{sense.definition}</p>
+										<p lang="en" className="text-foreground">
+											{sense.definition}
+										</p>
 										{sense.korean.length > 0 && (
 											<p
 												lang="ko"
@@ -243,7 +273,7 @@ function EntryBody({
 
 			{entry.etymology && (
 				<section className="flex flex-col gap-2 border-t pt-4">
-					<SectionLabel>Origin</SectionLabel>
+					<SectionLabel>{t.word.origin}</SectionLabel>
 					<p className="text-[14px] leading-[22px] text-subtle">
 						{entry.etymology}
 					</p>
@@ -253,12 +283,12 @@ function EntryBody({
 			{(entry.synonyms.length > 0 || entry.antonyms.length > 0) && (
 				<section className="flex flex-col gap-3 border-t pt-4">
 					<RelatedWords
-						label="Synonyms"
+						label={t.word.synonyms}
 						words={entry.synonyms}
 						onOpen={controller.openRelated}
 					/>
 					<RelatedWords
-						label="Antonyms"
+						label={t.word.antonyms}
 						words={entry.antonyms}
 						onOpen={controller.openRelated}
 					/>
@@ -268,7 +298,7 @@ function EntryBody({
 			{selection?.sentenceText && (
 				<section className="flex flex-col gap-2 border-t pt-4">
 					<div className="flex items-center justify-between gap-3">
-						<SectionLabel>In this passage</SectionLabel>
+						<SectionLabel>{t.word.inPassage}</SectionLabel>
 						{speakable && (
 							<button
 								type="button"
@@ -276,7 +306,7 @@ function EntryBody({
 								className="flex h-7 cursor-pointer items-center gap-1.5 rounded-md px-1 text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2"
 							>
 								<Volume2 className="size-4" strokeWidth={1.5} />
-								Listen
+								{t.word.listen}
 							</button>
 						)}
 					</div>
@@ -286,33 +316,7 @@ function EntryBody({
 				</section>
 			)}
 
-			<footer className="flex items-center justify-between gap-3 border-t pt-4">
-				{savedId ? (
-					<div className="flex items-center gap-3 text-[13px] leading-5">
-						<span className="flex items-center gap-1.5 text-subtle">
-							<Check className="size-4" strokeWidth={1.5} />
-							In your vocabulary
-						</span>
-						<button
-							type="button"
-							disabled={controller.isSaving}
-							onClick={controller.remove}
-							className="cursor-pointer rounded-sm text-muted-foreground underline decoration-border underline-offset-4 transition-colors duration-150 hover:text-foreground focus-visible:outline-2 disabled:opacity-50"
-						>
-							Remove
-						</button>
-					</div>
-				) : (
-					<Button
-						variant="outline"
-						size="sm"
-						disabled={controller.isSaving}
-						onClick={controller.save}
-					>
-						<Plus strokeWidth={1.5} />
-						Save word
-					</Button>
-				)}
+			<footer className="flex items-center border-t pt-4">
 				<a
 					href={entry.sourceUrl}
 					target="_blank"
@@ -355,6 +359,7 @@ export function WordCard({
 	controller: WordLookupController;
 	placeholder: React.ReactNode;
 }) {
+	const { t } = useI18n();
 	const { selection, form, query } = controller;
 
 	if (!selection) return <>{placeholder}</>;
@@ -370,16 +375,14 @@ export function WordCard({
 						className="-ml-1 flex h-7 w-fit cursor-pointer items-center gap-1.5 rounded-md px-1 text-[13px] text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2"
 					>
 						<ArrowLeft className="size-4" strokeWidth={1.5} />
-						Back
+						{t.word.back}
 					</button>
 				)}
 				<h2 className="font-serif text-[32px] leading-9 font-medium break-words">
 					{form || selection.word}
 				</h2>
 				<p className="text-[14px] leading-[22px] text-subtle">
-					{query.isError
-						? "The dictionary did not answer. Check your connection and tap the word again."
-						: "No dictionary entry for this word. Names and very rare words are often missing."}
+					{query.isError ? t.word.lookupFailed : t.word.notFound}
 				</p>
 				{query.isError && (
 					<Button
@@ -388,7 +391,7 @@ export function WordCard({
 						className="w-fit"
 						onClick={() => query.refetch()}
 					>
-						Try again
+						{t.word.tryAgain}
 					</Button>
 				)}
 			</div>
@@ -408,6 +411,7 @@ export function WordPanel({
 	controller: WordLookupController;
 	placeholder: React.ReactNode;
 }) {
+	const { t } = useI18n();
 	const isWide = useMediaQuery("(min-width: 1024px)");
 	const { selection } = controller;
 
@@ -425,9 +429,9 @@ export function WordPanel({
 					side="bottom"
 					className="max-h-[80vh] gap-0 overflow-y-auto rounded-t-2xl p-6 pt-12"
 				>
-					<SheetTitle className="sr-only">Word details</SheetTitle>
+					<SheetTitle className="sr-only">{t.word.sheetTitle}</SheetTitle>
 					<SheetDescription className="sr-only">
-						Meaning, origin and related words
+						{t.word.sheetDescription}
 					</SheetDescription>
 					<WordCard controller={controller} placeholder={null} />
 				</SheetContent>

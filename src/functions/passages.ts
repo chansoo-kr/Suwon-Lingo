@@ -13,15 +13,13 @@ import { authMiddleware } from "@/server/auth-middleware";
 
 const idInput = z.object({ id: z.uuid() });
 
-/** Every passage of the signed-in user with its study counters, newest first. */
+/** Every passage of the signed-in user with its practice progress, newest first. */
 export const listPassages = createServerFn({ method: "GET" })
 	.middleware([authMiddleware])
 	.handler(async ({ context }): Promise<PassageSummary[]> => {
 		const { data, error } = await context.supabase
 			.from("passage_overview")
-			.select(
-				"id, title, excerpt, created_at, sentence_count, new_count, due_count, learned_count",
-			)
+			.select("id, title, excerpt, created_at, sentence_count, completed_count")
 			.order("created_at", { ascending: false });
 		if (error) throw new Error("Could not load your passages");
 
@@ -31,9 +29,7 @@ export const listPassages = createServerFn({ method: "GET" })
 			excerpt: row.excerpt,
 			createdAt: row.created_at,
 			sentenceCount: row.sentence_count,
-			newCount: row.new_count,
-			dueCount: row.due_count,
-			learnedCount: row.learned_count,
+			completedCount: row.completed_count,
 		}));
 	});
 
@@ -51,7 +47,7 @@ export const getPassage = createServerFn({ method: "GET" })
 				.maybeSingle(),
 			supabase
 				.from("sentences")
-				.select("id, paragraph, position, text, box, reviews")
+				.select("id, paragraph, position, text, completed_at")
 				.eq("passage_id", data.id)
 				.order("position"),
 			supabase.from("vocabulary").select("forms"),
@@ -66,7 +62,13 @@ export const getPassage = createServerFn({ method: "GET" })
 			id: passage.data.id,
 			title: passage.data.title,
 			createdAt: passage.data.created_at,
-			sentences: sentences.data ?? [],
+			sentences: (sentences.data ?? []).map((row) => ({
+				id: row.id,
+				paragraph: row.paragraph,
+				position: row.position,
+				text: row.text,
+				completed: row.completed_at !== null,
+			})),
 			savedForms: (vocabulary.data ?? []).flatMap((row) => row.forms ?? []),
 		};
 	});

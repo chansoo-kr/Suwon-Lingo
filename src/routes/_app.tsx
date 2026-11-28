@@ -1,6 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/app-shell";
-import { getDueCount } from "@/functions/study";
 import { currentUserQuery } from "@/lib/queries";
 
 /**
@@ -13,16 +12,14 @@ export const Route = createFileRoute("/_app")({
 		if (!user) throw redirect({ to: "/login" });
 		return { user };
 	},
-	loader: async () => ({ dueCount: await getDueCount() }),
 	component: AppLayout,
 });
 
 function AppLayout() {
 	const { user } = Route.useRouteContext();
-	const { dueCount } = Route.useLoaderData();
 
 	return (
-		<AppShell user={user} dueCount={dueCount}>
+		<AppShell user={user}>
 			<Outlet />
 		</AppShell>
 	);

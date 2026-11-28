@@ -114,15 +114,16 @@ export function normalizeWord(word: string): string {
 /** A normalized word the server is willing to look up. */
 export const LOOKUP_WORD_PATTERN = /^[\p{L}]+(?:['-][\p{L}]+)*$/u;
 
+export type TileSize = "words" | "phrases";
+
 /**
- * Cuts a sentence into quiz tiles. New sentences come in phrase-sized chunks so the learner
- * first rebuilds the structure; as a sentence moves up the review boxes the chunks shrink to
- * single words.
+ * Cuts a sentence into quiz tiles: one tile per word, or phrase-sized chunks of up to three
+ * words for an easier first pass.
  */
-export function buildTiles(sentence: string, box: number): string[] {
+export function buildTiles(sentence: string, size: TileSize): string[] {
 	const words = sentence.split(/\s+/).filter(Boolean);
 	const minimumTiles = Math.min(words.length, 4);
-	let chunkSize = box <= 0 ? 3 : box === 1 ? 2 : 1;
+	let chunkSize = size === "phrases" ? 3 : 1;
 	while (chunkSize > 1 && Math.ceil(words.length / chunkSize) < minimumTiles) {
 		chunkSize -= 1;
 	}

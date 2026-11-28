@@ -5,15 +5,11 @@ import type { DictionaryEntry, VocabularyWord, WordLookup } from "@/lib/types";
 import { authMiddleware } from "@/server/auth-middleware";
 import { lookupDictionary } from "@/server/dictionary.server";
 
-const lookupInput = z.object({
-	word: z.string().min(1).max(60),
-	/** The sentence the word was clicked in. When present, the word is saved with this context. */
-	sentenceId: z.uuid().optional(),
-});
+const lookupInput = z.object({ word: z.string().min(1).max(60) });
 
 /**
- * Looks up a word. A word clicked inside a passage is saved to the learner's vocabulary together
- * with the sentence it came from; a word opened from a synonym list is only shown.
+ * Looks up a word and reports whether it is already in the learner's vocabulary. Looking a word
+ * up never saves it: the learner decides that with `saveWord`.
  */
 export const lookupWord = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
@@ -42,37 +38,16 @@ export const lookupWord = createServerFn({ method: "POST" })
 
 		const entry = await lookupDictionary(form);
 		if (!entry) return { found: false };
-		if (!data.sentenceId) return { found: true, entry, savedId: null };
-
-		// Take the context from the database, not from the client. Row level security makes sure
-		// the sentence belongs to the caller.
-		const sentence = await supabase
-			.from("sentences")
-			.select("text, passage_id")
-			.eq("id", data.sentenceId)
-			.maybeSingle();
-
-		const { data: row, error } = await supabase.rpc("save_word", {
-			p_word: entry.word,
-			p_form: form,
-			p_entry: entry,
-			p_context: sentence.data?.text ?? null,
-			p_passage_id: sentence.data?.passage_id ?? null,
-		});
-		if (error || !row) {
-			// The lookup still succeeded; the card simply shows the word as not saved.
-			return { found: true, entry, savedId: null };
-		}
-		return {
-			found: true,
-			entry: row.entry as DictionaryEntry,
-			savedId: row.id as string,
-		};
+		return { found: true, entry, savedId: null };
 	});
 
-const saveInput = z.object({ word: z.string().min(1).max(60) });
+const saveInput = z.object({
+	word: z.string().min(1).max(60),
+	/** The sentence the word was tapped in, stored with the word as its context. */
+	sentenceId: z.uuid().optional(),
+});
 
-/** Saves a word that was opened without a passage context, such as a synonym. */
+/** Adds a word to the learner's vocabulary, which also marks it in their passages. */
 export const saveWord = createServerFn({ method: "POST" })
 	.middleware([authMiddleware])
 	.validator((data: unknown) => saveInput.parse(data))
@@ -82,10 +57,22 @@ export const saveWord = createServerFn({ method: "POST" })
 		const entry = await lookupDictionary(form);
 		if (!entry) throw new Error("This word is not in the dictionary");
 
+		// Take the context from the database, not from the client. Row level security makes sure
+		// the sentence belongs to the caller.
+		const sentence = data.sentenceId
+			? await context.supabase
+					.from("sentences")
+					.select("text, passage_id")
+					.eq("id", data.sentenceId)
+					.maybeSingle()
+			: null;
+
 		const { data: row, error } = await context.supabase.rpc("save_word", {
 			p_word: entry.word,
 			p_form: form,
 			p_entry: entry,
+			p_context: sentence?.data?.text ?? null,
+			p_passage_id: sentence?.data?.passage_id ?? null,
 		});
 		if (error || !row) throw new Error("Could not save the word");
 		return { savedId: row.id as string };

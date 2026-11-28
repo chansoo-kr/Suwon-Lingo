@@ -12,7 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppIndexRouteImport } from './routes/_app/index'
-import { Route as AppReviewRouteImport } from './routes/_app/review'
 import { Route as AppVocabularyRouteImport } from './routes/_app/vocabulary'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as AppPassagesNewRouteImport } from './routes/_app/passages/new'
@@ -31,11 +30,6 @@ const LoginRoute = LoginRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppReviewRoute = AppReviewRouteImport.update({
-  id: '/review',
-  path: '/review',
   getParentRoute: () => AppRoute,
 } as any)
 const AppVocabularyRoute = AppVocabularyRouteImport.update({
@@ -69,7 +63,6 @@ const AppPassagesPassageIdPracticeRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/login': typeof LoginRoute
-  '/review': typeof AppReviewRoute
   '/vocabulary': typeof AppVocabularyRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/passages/new': typeof AppPassagesNewRoute
@@ -78,7 +71,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/login': typeof LoginRoute
-  '/review': typeof AppReviewRoute
   '/vocabulary': typeof AppVocabularyRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/': typeof AppIndexRoute
@@ -90,7 +82,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/login': typeof LoginRoute
-  '/_app/review': typeof AppReviewRoute
   '/_app/vocabulary': typeof AppVocabularyRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/_app/': typeof AppIndexRoute
@@ -103,7 +94,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
-    | '/review'
     | '/vocabulary'
     | '/auth/callback'
     | '/passages/new'
@@ -112,7 +102,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/login'
-    | '/review'
     | '/vocabulary'
     | '/auth/callback'
     | '/'
@@ -123,7 +112,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_app'
     | '/login'
-    | '/_app/review'
     | '/_app/vocabulary'
     | '/auth/callback'
     | '/_app/'
@@ -159,13 +147,6 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/review': {
-      id: '/_app/review'
-      path: '/review'
-      fullPath: '/review'
-      preLoaderRoute: typeof AppReviewRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/vocabulary': {
@@ -207,7 +188,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
-  AppReviewRoute: typeof AppReviewRoute
   AppVocabularyRoute: typeof AppVocabularyRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPassagesNewRoute: typeof AppPassagesNewRoute
@@ -216,7 +196,6 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppReviewRoute: AppReviewRoute,
   AppVocabularyRoute: AppVocabularyRoute,
   AppIndexRoute: AppIndexRoute,
   AppPassagesNewRoute: AppPassagesNewRoute,

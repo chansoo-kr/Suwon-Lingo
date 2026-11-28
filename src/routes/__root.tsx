@@ -9,6 +9,9 @@ import {
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
+import { I18nProvider, useI18n } from "@/lib/i18n/context";
+import { DEFAULT_LOCALE } from "@/lib/i18n/messages";
+import { localeQuery } from "@/lib/queries";
 import TanStackQueryDevtools from "../integrations/tanstack-query/devtools";
 import appCss from "../styles.css?url";
 
@@ -17,6 +20,11 @@ interface RouterContext {
 }
 
 export const Route = createRootRouteWithContext<RouterContext>()({
+	// The interface language is decided on the server (saved choice, then browser language), so
+	// the first render already uses it.
+	beforeLoad: async ({ context }) => ({
+		locale: await context.queryClient.ensureQueryData(localeQuery),
+	}),
 	head: () => ({
 		meta: [
 			{ charSet: "utf-8" },
@@ -36,13 +44,18 @@ export const Route = createRootRouteWithContext<RouterContext>()({
 });
 
 function RootDocument({ children }: { children: React.ReactNode }) {
+	// The shell also renders when the root route itself failed to load, so fall back to the default.
+	const locale =
+		Route.useRouteContext({ select: (context) => context.locale }) ??
+		DEFAULT_LOCALE;
+
 	return (
-		<html lang="en">
+		<html lang={locale}>
 			<head>
 				<HeadContent />
 			</head>
 			<body>
-				{children}
+				<I18nProvider locale={locale}>{children}</I18nProvider>
 				<Toaster position="bottom-center" />
 				<TanStackDevtools
 					config={{ position: "bottom-right" }}
@@ -67,31 +80,31 @@ function Message({
 	title: string;
 	description: string;
 }) {
+	const { t } = useI18n();
 	return (
 		<div className="mx-auto flex min-h-[60vh] w-full max-w-[480px] flex-col items-start justify-center gap-4 px-4">
 			<h1 className="text-[28px] leading-8 font-medium">{title}</h1>
 			<p className="text-[15px] leading-[22px] text-subtle">{description}</p>
 			<Button asChild size="lg" className="px-4">
-				<Link to="/">Back to the library</Link>
+				<Link to="/">{t.errors.backToLibrary}</Link>
 			</Button>
 		</div>
 	);
 }
 
 function NotFound() {
+	const { t } = useI18n();
 	return (
 		<Message
-			title="Page not found"
-			description="This page does not exist, or it belongs to a passage that was deleted"
+			title={t.errors.notFoundTitle}
+			description={t.errors.notFoundBody}
 		/>
 	);
 }
 
 function RouteError() {
+	const { t } = useI18n();
 	return (
-		<Message
-			title="Something went wrong"
-			description="The page could not be loaded. Go back and try again in a moment"
-		/>
+		<Message title={t.errors.errorTitle} description={t.errors.errorBody} />
 	);
 }

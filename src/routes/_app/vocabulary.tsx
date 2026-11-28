@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useWordLookup, WordPanel } from "@/components/word-card";
 import { listVocabulary } from "@/functions/vocabulary";
-import { formatDate, plural } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/context";
 import { normalizeWord } from "@/lib/text";
 import type { VocabularyWord, WordLookup } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -18,9 +18,10 @@ export const Route = createFileRoute("/_app/vocabulary")({
 });
 
 const COLUMNS =
-	"md:grid md:grid-cols-[140px_minmax(0,1fr)_104px] md:gap-x-6 2xl:grid-cols-[160px_minmax(0,1fr)_200px_104px]";
+	"md:grid md:grid-cols-[140px_minmax(0,1fr)_120px] md:gap-x-6 2xl:grid-cols-[160px_minmax(0,1fr)_200px_120px]";
 
 function VocabularyPage() {
+	const { t, formatDate } = useI18n();
 	const words = Route.useLoaderData();
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -58,7 +59,7 @@ function VocabularyPage() {
 			entry: item.entry,
 			savedId: item.id,
 		};
-		queryClient.setQueryData(["word", normalizeWord(item.word), null], lookup);
+		queryClient.setQueryData(["word", normalizeWord(item.word)], lookup);
 		controller.select({
 			word: item.word,
 			sentenceText: item.context ?? undefined,
@@ -69,15 +70,14 @@ function VocabularyPage() {
 		return (
 			<div className="flex max-w-[640px] flex-col gap-6">
 				<PageHeader
-					title="Vocabulary"
-					description="Words you look up while reading are collected here"
+					title={t.vocabulary.title}
+					description={t.vocabulary.emptyDescription}
 				/>
-				<p className="text-[15px] leading-[22px] text-subtle">
-					Open a passage and tap a word you do not know. It is saved with its
-					meaning, its origin and the sentence you found it in.
+				<p className="text-[15px] leading-[22px] break-keep text-subtle">
+					{t.vocabulary.emptyBody}
 				</p>
 				<Button asChild size="lg" className="w-fit px-4">
-					<Link to="/">Open the library</Link>
+					<Link to="/">{t.vocabulary.openLibrary}</Link>
 				</Button>
 			</div>
 		);
@@ -86,8 +86,8 @@ function VocabularyPage() {
 	return (
 		<div className="flex flex-col gap-8">
 			<PageHeader
-				title="Vocabulary"
-				description={`${plural(words.length, "word")} looked up`}
+				title={t.vocabulary.title}
+				description={t.vocabulary.count(words.length)}
 				actions={
 					<div className="relative w-full sm:w-[280px]">
 						<Search
@@ -98,8 +98,8 @@ function VocabularyPage() {
 							type="search"
 							value={search}
 							onChange={(event) => setSearch(event.target.value)}
-							placeholder="Search"
-							aria-label="Search your vocabulary"
+							placeholder={t.vocabulary.search}
+							aria-label={t.vocabulary.searchLabel}
 							className="h-9 pl-9 text-[14px] md:text-[14px]"
 						/>
 					</div>
@@ -111,14 +111,16 @@ function VocabularyPage() {
 					<div
 						className={`hidden ${COLUMNS} border-b pb-2 text-[13px] leading-5 text-muted-foreground`}
 					>
-						<span>Word</span>
-						<span>Meaning</span>
-						<span className="hidden 2xl:block">From</span>
-						<span className="text-right">Added</span>
+						<span>{t.vocabulary.columns.word}</span>
+						<span>{t.vocabulary.columns.meaning}</span>
+						<span className="hidden 2xl:block">
+							{t.vocabulary.columns.from}
+						</span>
+						<span className="text-right">{t.vocabulary.columns.added}</span>
 					</div>
 					{visible.length === 0 ? (
 						<p className="py-6 text-[14px] leading-5 text-subtle">
-							No saved word matches “{search.trim()}”
+							{t.vocabulary.noMatch(search.trim())}
 						</p>
 					) : (
 						<ul className="flex flex-col">
@@ -139,16 +141,19 @@ function VocabularyPage() {
 												isOpen && "bg-muted",
 											)}
 										>
-											<span className="truncate font-serif text-[19px] leading-7 text-foreground">
+											<span
+												lang="en"
+												className="truncate font-serif text-[19px] leading-7 text-foreground"
+											>
 												{item.word}
 											</span>
 											<span className="truncate text-[14px] leading-[22px] text-subtle">
 												{first && (
 													<span className="text-muted-foreground">
-														{first.partOfSpeech}{" "}
+														{t.word.partOfSpeech(first.partOfSpeech)}{" "}
 													</span>
 												)}
-												{first?.senses[0]?.definition}
+												<span lang="en">{first?.senses[0]?.definition}</span>
 											</span>
 											<span className="hidden truncate text-[14px] leading-[22px] text-muted-foreground 2xl:block">
 												{item.passageTitle ?? ""}
@@ -173,10 +178,10 @@ function VocabularyPage() {
 					placeholder={
 						<div className="flex flex-col gap-2">
 							<h2 className="text-[15px] leading-[22px] font-medium">
-								Select a word
+								{t.vocabulary.selectTitle}
 							</h2>
-							<p className="text-[14px] leading-[22px] text-subtle">
-								Its full entry opens here, with the sentence you found it in
+							<p className="text-[14px] leading-[22px] break-keep text-subtle">
+								{t.vocabulary.selectBody}
 							</p>
 						</div>
 					}

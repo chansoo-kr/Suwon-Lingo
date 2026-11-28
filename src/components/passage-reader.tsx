@@ -13,8 +13,8 @@ interface PassageReaderProps {
 }
 
 /**
- * The passage set as a page of text. Every word is a button: tapping it opens its word card,
- * and words that were looked up before carry the highlighter mark.
+ * The passage set as a page of text. Every word is a button: tapping it opens its word card.
+ * Only words the learner chose to save carry the highlighter mark.
  */
 export function PassageReader({
 	sentences,
@@ -62,8 +62,8 @@ export function PassageReader({
 										}
 										className={cn(
 											"-mx-0.5 cursor-pointer rounded-[4px] px-0.5 transition-colors duration-150 hover:bg-mark-soft focus-visible:outline-2 focus-visible:outline-offset-0",
-											savedForms.has(form) && !isSelected && "marked",
-											isSelected && "bg-mark hover:bg-mark",
+											savedForms.has(form) && "marked",
+											isSelected && "bg-foreground/10 hover:bg-foreground/10",
 										)}
 									>
 										{token.text}

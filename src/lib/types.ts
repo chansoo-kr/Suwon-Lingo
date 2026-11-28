@@ -39,9 +39,8 @@ export interface PassageSummary {
 	excerpt: string;
 	createdAt: string;
 	sentenceCount: number;
-	newCount: number;
-	dueCount: number;
-	learnedCount: number;
+	/** Sentences the learner has rebuilt since the passage was added or last started over. */
+	completedCount: number;
 }
 
 export interface PassageSentence {
@@ -49,8 +48,8 @@ export interface PassageSentence {
 	paragraph: number;
 	position: number;
 	text: string;
-	box: number;
-	reviews: number;
+	/** True once the learner has rebuilt this sentence in the arrangement quiz. */
+	completed: boolean;
 }
 
 export interface PassageDetail {
@@ -77,21 +76,19 @@ export type WordLookup =
 	| { found: true; entry: DictionaryEntry; savedId: string | null }
 	| { found: false };
 
-export type ReviewOutcome = "clean" | "assisted" | "failed";
+export type Locale = "en" | "ko";
 
-export interface QuizItem {
-	sentenceId: string;
-	text: string;
-	box: number;
-	passageId: string;
-	passageTitle: string;
+/** One sentence as the arrangement quiz needs it. */
+export interface PracticeSentence {
+	id: string;
 	/** Zero-based position of the sentence inside its passage. */
 	position: number;
-	/** The sentence that comes right before this one, shown as the cue. */
-	previousText: string | null;
+	text: string;
+	/** True once the learner has rebuilt it since the passage was last started over. */
+	completed: boolean;
 }
 
-export interface ReviewResult {
-	box: number;
-	dueAt: string;
+export interface PracticeData {
+	passage: { id: string; title: string };
+	sentences: PracticeSentence[];
 }

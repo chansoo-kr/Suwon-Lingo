@@ -9,22 +9,29 @@ synonyms and antonyms, then rebuild each sentence from shuffled pieces until it 
    one transaction. The form previews the split before you save.
 2. **Read and tap.** Every word is tappable. Its card shows pronunciation, definitions, Korean
    equivalents where the dictionary has them, the word's origin, synonyms and antonyms. Inflected
-   forms resolve to their base word ("running" opens "run"). A word you look up is saved to
-   your vocabulary with the sentence it came from, and stays marked in the text.
-3. **Rebuild from memory.** Each sentence becomes an arrangement quiz with the previous sentence
-   as the cue. New sentences come in phrase-sized pieces; as a sentence moves up the review
-   boxes the pieces shrink to single words.
-4. **Review on a schedule.** The first attempt at a sentence decides its next review:
+   forms resolve to their base word ("running" opens "run"). Opening a card saves
+   nothing: press **Save word** to keep the word in your vocabulary with the sentence it came
+   from. Saved words stay marked in the text, and pressing **Saved** removes them again.
+3. **Rebuild each sentence.** Practice goes through the passage one sentence at a time. Each
+   sentence is rebuilt from shuffled pieces, with the previous sentence as the cue.
+   - **Previous** and **Next** (or the arrow keys) move between sentences freely.
+   - **Redo this sentence** clears the board and shuffles the pieces again.
+   - **Start over** clears the progress of the whole passage and returns to the first sentence.
+   - **Show answer** reveals the sentence without counting it as rebuilt.
+   - Pieces can be single words or phrases of up to three words.
 
-   | Result | What happens |
-   | --- | --- |
-   | Rebuilt on the first check, no help | Up one box: 1, 3, 7, 14, then 30 days |
-   | Rebuilt after a wrong check or after listening | Stays in its box, back within a day |
-   | Answer shown | Back to the first box, due again in 10 minutes |
-
-   Sentences that needed help come back once more at the end of the same session.
+   A sentence counts as rebuilt once it has been arranged correctly. The library shows how many
+   sentences of each passage are rebuilt, and practice resumes at the first one that is not.
 
 Listening uses the browser's built-in speech synthesis, so no audio leaves the device.
+
+## Languages
+
+The interface is available in English and Korean. The first visit follows the browser's
+language; the choice made on the sign-in page or in the account menu is kept in a cookie.
+Interface text lives in `src/lib/i18n/messages.ts`: `en` defines the keys and every other
+language must provide the same ones. Passages and dictionary entries are study material and are
+shown as they are.
 
 ## Stack
 
@@ -115,7 +122,7 @@ src/
   functions/         server functions (auth, passages, study, vocabulary)
   server/            server-only code: Supabase client, auth middleware, dictionary lookup
   components/        app shell, passage reader, word card, sentence quiz, shadcn/ui
-  lib/               shared text logic (sentence splitting, tiles), types, formatting
+  lib/               shared text logic (sentence splitting, tiles), types, interface text (i18n)
 supabase/
   migrations/        database schema, row level security and functions
   config.jsonc       local stack and auth provider configuration

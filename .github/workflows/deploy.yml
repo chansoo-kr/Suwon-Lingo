@@ -1,0 +1,66 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: suwon-lingo
+  CONTAINER: suwon-lingo
+  HOST_PORT: ${{ vars.HOST_PORT || '3000' }}
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Build image
+        run: docker build --tag "$IMAGE:$GITHUB_SHA" --tag "$IMAGE:latest" .
+
+      - name: Start container
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          : "${SUPABASE_URL:?SUPABASE_URL secret is not set}"
+          : "${SUPABASE_PUBLISHABLE_KEY:?SUPABASE_PUBLISHABLE_KEY secret is not set}"
+          docker rm --force "$CONTAINER" 2>/dev/null || true
+          docker run --detach \
+            --name "$CONTAINER" \
+            --restart unless-stopped \
+            --publish "$HOST_PORT:3000" \
+            --env SUPABASE_URL \
+            --env SUPABASE_PUBLISHABLE_KEY \
+            --env SITE_URL \
+            "$IMAGE:$GITHUB_SHA"
+
+      - name: Health check
+        run: |
+          for attempt in $(seq 1 15); do
+            if docker exec "$CONTAINER" wget -q -O /dev/null http://127.0.0.1:3000/login; then
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs --tail 100 "$CONTAINER"
+          exit 1
+
+      - name: Remove old images
+        if: success()
+        run: |
+          docker images "$IMAGE" --format '{{.Tag}}' \
+            | grep -v -x -e latest -e "$GITHUB_SHA" \
+            | xargs -r -I {} docker rmi "$IMAGE:{}"
+          docker image prune --force

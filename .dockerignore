@@ -1,0 +1,13 @@
+.git
+.github
+.vscode
+.tanstack
+node_modules
+dist
+supabase
+.env
+.env.*
+*.local
+README.md
+Dockerfile
+.dockerignore

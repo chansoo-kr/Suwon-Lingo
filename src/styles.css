@@ -8,7 +8,7 @@
  * Design direction: a printed page annotated with a highlighter.
  * Surfaces and text come from one near-neutral ramp with a faint paper warmth, the primary
  * action is ink, and the only color in the chrome is the highlighter mark that sits on words
- * the learner has looked up.
+ * the learner has saved.
  */
 :root {
 	/* Neutral ramp */
@@ -137,7 +137,7 @@
 @layer components {
 	/*
 	 * The signature detail: a highlighter stroke across the lower part of a word.
-	 * Used for words the learner has looked up, and nowhere else.
+	 * Used for words the learner has saved, and nowhere else.
 	 */
 	.marked {
 		box-shadow: inset 0 -0.42em 0 var(--mark);

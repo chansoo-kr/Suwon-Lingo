@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useWordLookup, WordPanel } from "@/components/word-card";
 import { deletePassage, getPassage } from "@/functions/passages";
-import { formatDate, plural } from "@/lib/format";
+import { useI18n } from "@/lib/i18n/context";
 import { canSpeak, speak, stopSpeaking } from "@/lib/speech";
 
 export const Route = createFileRoute("/_app/passages/$passageId/")({
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_app/passages/$passageId/")({
 });
 
 function PassagePage() {
+	const { t, formatDate } = useI18n();
 	const passage = Route.useLoaderData();
 	const router = useRouter();
 	const deleteFn = useServerFn(deletePassage);
@@ -76,12 +77,12 @@ function PassagePage() {
 			await deleteFn({ data: { id: passage.id } });
 			await router.navigate({ to: "/" });
 		} catch {
-			toast.error("Could not delete the passage");
+			toast.error(t.passage.deleteFailed);
 		}
 	};
 
-	const practiced = passage.sentences.filter(
-		(sentence) => sentence.reviews > 0,
+	const completed = passage.sentences.filter(
+		(sentence) => sentence.completed,
 	).length;
 
 	return (
@@ -92,7 +93,7 @@ function PassagePage() {
 					className="-ml-1 flex h-7 w-fit items-center gap-1.5 rounded-md px-1 text-[14px] text-muted-foreground transition-colors duration-150 hover:text-foreground focus-visible:outline-2"
 				>
 					<ArrowLeft className="size-4" strokeWidth={1.5} />
-					Library
+					{t.passage.back}
 				</Link>
 				<div className="flex flex-wrap items-end justify-between gap-4">
 					<div className="flex min-w-0 flex-col gap-2">
@@ -100,10 +101,9 @@ function PassagePage() {
 							{passage.title}
 						</h1>
 						<p className="text-[14px] leading-5 text-subtle">
-							{plural(passage.sentences.length, "sentence")} · {practiced}{" "}
-							practiced ·{" "}
+							{t.passage.meta(passage.sentences.length, completed)} ·{" "}
 							<time dateTime={passage.createdAt} suppressHydrationWarning>
-								added {formatDate(passage.createdAt)}
+								{t.passage.added(formatDate(passage.createdAt))}
 							</time>
 						</p>
 					</div>
@@ -120,7 +120,7 @@ function PassagePage() {
 								) : (
 									<Volume2 strokeWidth={1.5} />
 								)}
-								{isReading ? "Stop" : "Listen"}
+								{isReading ? t.passage.stop : t.passage.listen}
 							</Button>
 						)}
 						<Button asChild size="lg" className="px-4">
@@ -128,7 +128,7 @@ function PassagePage() {
 								to="/passages/$passageId/practice"
 								params={{ passageId: passage.id }}
 							>
-								Practice sentences
+								{t.passage.practice}
 							</Link>
 						</Button>
 						<DropdownMenu>
@@ -136,7 +136,7 @@ function PassagePage() {
 								<Button
 									variant="ghost"
 									size="icon-lg"
-									aria-label="More actions"
+									aria-label={t.passage.more}
 								>
 									<Ellipsis strokeWidth={1.5} />
 								</Button>
@@ -147,7 +147,7 @@ function PassagePage() {
 									onSelect={() => setConfirmingDelete(true)}
 								>
 									<Trash2 strokeWidth={1.5} />
-									Delete passage
+									{t.passage.delete}
 								</DropdownMenuItem>
 							</DropdownMenuContent>
 						</DropdownMenu>
@@ -169,13 +169,14 @@ function PassagePage() {
 					placeholder={
 						<div className="flex flex-col gap-2">
 							<h2 className="text-[15px] leading-[22px] font-medium">
-								Tap a word
+								{t.passage.tapTitle}
 							</h2>
-							<p className="text-[14px] leading-[22px] text-subtle">
-								Its meaning, origin, synonyms and antonyms open here. Words you
-								look up are saved to your vocabulary and stay{" "}
-								<span className="marked text-foreground">marked</span> in the
-								text.
+							<p className="text-[14px] leading-[22px] break-keep text-subtle">
+								{t.passage.tapBefore}
+								<span className="marked text-foreground">
+									{t.passage.tapMarked}
+								</span>
+								{t.passage.tapAfter}
 							</p>
 						</div>
 					}
@@ -185,17 +186,15 @@ function PassagePage() {
 			<AlertDialog open={confirmingDelete} onOpenChange={setConfirmingDelete}>
 				<AlertDialogContent>
 					<AlertDialogHeader>
-						<AlertDialogTitle>Delete this passage?</AlertDialogTitle>
+						<AlertDialogTitle>{t.passage.deleteTitle}</AlertDialogTitle>
 						<AlertDialogDescription>
-							“{passage.title}” and the review progress of its{" "}
-							{plural(passage.sentences.length, "sentence")} will be removed.
-							Words you saved from it stay in your vocabulary.
+							{t.passage.deleteBody(passage.title, passage.sentences.length)}
 						</AlertDialogDescription>
 					</AlertDialogHeader>
 					<AlertDialogFooter>
-						<AlertDialogCancel>Keep it</AlertDialogCancel>
+						<AlertDialogCancel>{t.passage.keep}</AlertDialogCancel>
 						<AlertDialogAction variant="destructive" onClick={handleDelete}>
-							Delete passage
+							{t.passage.delete}
 						</AlertDialogAction>
 					</AlertDialogFooter>
 				</AlertDialogContent>
