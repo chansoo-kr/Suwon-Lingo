@@ -19,6 +19,24 @@ export interface DictionaryPart {
 	senses: DictionarySense[];
 }
 
+/** Words that share this word's history, used to learn several words from one. */
+export interface WordFamily {
+	/** The reconstructed root this word descends from, with other English words from it. */
+	root: { form: string; meaning: string | null; words: string[] } | null;
+	/** Words built from this word, such as "gatherer" from "gather". */
+	derived: string[];
+	/** Words that share an ancestor with this word, such as "ephemera" for "ephemeral". */
+	related: string[];
+}
+
+/** Words this word is commonly used next to. */
+export interface WordPairs {
+	/** Words that usually come right before it: "strong" for "fortress". */
+	before: string[];
+	/** Words that usually come right after it: "nature" for "ephemeral". */
+	after: string[];
+}
+
 /** A dictionary entry as shown on a word card and stored in the vocabulary table. */
 export interface DictionaryEntry {
 	/** Headword. For an inflected form this is the base word ("run" for "running"). */
@@ -30,6 +48,13 @@ export interface DictionaryEntry {
 	etymology: string | null;
 	synonyms: string[];
 	antonyms: string[];
+	/**
+	 * Word family and common partners. They load separately from the definitions, so they are
+	 * missing until the card has fetched them (and on words saved before they existed); a saved
+	 * word is completed the next time its card opens.
+	 */
+	family?: WordFamily;
+	pairs?: WordPairs;
 	sourceUrl: string;
 }
 
@@ -91,4 +116,16 @@ export interface PracticeSentence {
 export interface PracticeData {
 	passage: { id: string; title: string };
 	sentences: PracticeSentence[];
+}
+
+/** A saved word with its common partners, as the pair matching exercise needs it. */
+export interface PairWord {
+	word: string;
+	pairs: WordPairs;
+}
+
+/** Word family and partners for a card. Null means the source could not be reached just now. */
+export interface WordRelationsResult {
+	family: WordFamily | null;
+	pairs: WordPairs | null;
 }

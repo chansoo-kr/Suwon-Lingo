@@ -11,7 +11,12 @@ import {
 	SheetTitle,
 } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
-import { lookupWord, removeWord, saveWord } from "@/functions/vocabulary";
+import {
+	getWordRelations,
+	lookupWord,
+	removeWord,
+	saveWord,
+} from "@/functions/vocabulary";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useI18n } from "@/lib/i18n/context";
 import { canSpeak, speak } from "@/lib/speech";
@@ -146,6 +151,128 @@ function RelatedWords({
 				))}
 			</ul>
 		</div>
+	);
+}
+
+const WORD_LINK =
+	"cursor-pointer rounded-sm text-[14px] leading-5 text-foreground underline decoration-border decoration-1 underline-offset-4 transition-colors duration-150 hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2";
+
+/** One side of a word's common partners: the pattern ("ephemeral …") and the words that fill it. */
+function PartnerLine({
+	pattern,
+	words,
+	onOpen,
+}: {
+	pattern: string;
+	words: string[];
+	onOpen: (word: string) => void;
+}) {
+	if (words.length === 0) return null;
+	return (
+		<div lang="en" className="flex flex-col gap-1">
+			<p className="font-serif text-[16px] leading-6 text-subtle">{pattern}</p>
+			<ul className="flex flex-wrap gap-x-3 gap-y-1">
+				{words.map((word) => (
+					<li key={word}>
+						<button
+							type="button"
+							onClick={() => onOpen(word)}
+							className={WORD_LINK}
+						>
+							{word}
+						</button>
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
+/**
+ * The words a headword connects to: the ones it is commonly used with, and its family (shared
+ * root, words built from it, relatives). These come from slower sources than the definitions,
+ * so they load on their own and the rest of the card does not wait for them.
+ */
+function WordRelations({
+	word,
+	onOpen,
+}: {
+	word: string;
+	onOpen: (word: string) => void;
+}) {
+	const { t } = useI18n();
+	const relationsFn = useServerFn(getWordRelations);
+	const query = useQuery({
+		queryKey: ["word-relations", word],
+		queryFn: () => relationsFn({ data: { word } }),
+		staleTime: Number.POSITIVE_INFINITY,
+		retry: false,
+	});
+
+	if (query.isPending) {
+		return (
+			<section className="flex flex-col gap-2 border-t pt-4" aria-busy="true">
+				<Skeleton className="h-5 w-24" />
+				<Skeleton className="h-5 w-full" />
+				<Skeleton className="h-5 w-3/5" />
+			</section>
+		);
+	}
+
+	const pairs = query.data?.pairs;
+	const family = query.data?.family;
+	const hasPairs = pairs && pairs.before.length + pairs.after.length > 0;
+	const hasFamily =
+		family &&
+		(family.root !== null ||
+			family.derived.length > 0 ||
+			family.related.length > 0);
+
+	return (
+		<>
+			{hasPairs && (
+				<section className="flex flex-col gap-3 border-t pt-4">
+					<SectionLabel>{t.word.usedWith}</SectionLabel>
+					<PartnerLine
+						pattern={`${word} …`}
+						words={pairs.after}
+						onOpen={onOpen}
+					/>
+					<PartnerLine
+						pattern={`… ${word}`}
+						words={pairs.before}
+						onOpen={onOpen}
+					/>
+				</section>
+			)}
+			{hasFamily && (
+				<section className="flex flex-col gap-3 border-t pt-4">
+					<div className="flex flex-col gap-1">
+						<SectionLabel>{t.word.family}</SectionLabel>
+						{family.root && (
+							<p className="text-[14px] leading-[22px] break-keep text-subtle">
+								{t.word.rootNote(family.root.form, family.root.meaning)}
+							</p>
+						)}
+					</div>
+					<RelatedWords
+						label={t.word.sameRoot}
+						words={family.root?.words ?? []}
+						onOpen={onOpen}
+					/>
+					<RelatedWords
+						label={t.word.derived}
+						words={family.derived}
+						onOpen={onOpen}
+					/>
+					<RelatedWords
+						label={t.word.related}
+						words={family.related}
+						onOpen={onOpen}
+					/>
+				</section>
+			)}
+		</>
 	);
 }
 
@@ -294,6 +421,8 @@ function EntryBody({
 					/>
 				</section>
 			)}
+
+			<WordRelations word={entry.word} onOpen={controller.openRelated} />
 
 			{selection?.sentenceText && (
 				<section className="flex flex-col gap-2 border-t pt-4">

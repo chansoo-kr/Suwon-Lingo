@@ -89,20 +89,25 @@ function VocabularyPage() {
 				title={t.vocabulary.title}
 				description={t.vocabulary.count(words.length)}
 				actions={
-					<div className="relative w-full sm:w-[280px]">
-						<Search
-							className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
-							strokeWidth={1.5}
-						/>
-						<Input
-							type="search"
-							value={search}
-							onChange={(event) => setSearch(event.target.value)}
-							placeholder={t.vocabulary.search}
-							aria-label={t.vocabulary.searchLabel}
-							className="h-9 pl-9 text-[14px] md:text-[14px]"
-						/>
-					</div>
+					<>
+						<Button asChild variant="outline" size="lg" className="px-3">
+							<Link to="/pairs">{t.vocabulary.matchPairs}</Link>
+						</Button>
+						<div className="relative w-full sm:w-[280px]">
+							<Search
+								className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
+								strokeWidth={1.5}
+							/>
+							<Input
+								type="search"
+								value={search}
+								onChange={(event) => setSearch(event.target.value)}
+								placeholder={t.vocabulary.search}
+								aria-label={t.vocabulary.searchLabel}
+								className="h-9 pl-9 text-[14px] md:text-[14px]"
+							/>
+						</div>
+					</>
 				}
 			/>
 

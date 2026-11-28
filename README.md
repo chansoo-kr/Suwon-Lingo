@@ -12,6 +12,14 @@ synonyms and antonyms, then rebuild each sentence from shuffled pieces until it 
    forms resolve to their base word ("running" opens "run"). Opening a card saves
    nothing: press **Save word** to keep the word in your vocabulary with the sentence it came
    from. Saved words stay marked in the text, and pressing **Saved** removes them again.
+   The card also connects the word to others, to learn several from one:
+   - **Used with** lists the words it commonly sits next to ("gather information",
+     "impregnable fortress").
+   - **Word family** shows the root it comes from with other everyday words from that root
+     ("gather", "together" and "good" share one), words built from it, and relatives.
+
+   **Match pairs** on the vocabulary page turns the partners into an exercise: saved words on
+   one side, one partner each on the other.
 3. **Rebuild each sentence.** Practice goes through the passage one sentence at a time. Each
    sentence is rebuilt from shuffled pieces, with the previous sentence as the cue.
    - **Previous** and **Next** (or the arrow keys) move between sentences freely.
@@ -39,8 +47,9 @@ shown as they are.
 - [Supabase](https://supabase.com) for Postgres and OAuth sign-in
 - [shadcn/ui](https://ui.shadcn.com) on Radix, Tailwind CSS 4
 - Word data from [freedictionaryapi.com](https://freedictionaryapi.com) and the
-  [Wiktionary](https://en.wiktionary.org) API. Both are free and need no key; content is
-  CC BY-SA.
+  [Wiktionary](https://en.wiktionary.org) API (content is CC BY-SA), and common word partners
+  and word frequencies from [Datamuse](https://www.datamuse.com/api/). All three are free and
+  need no key. Only the word being looked up is sent to them.
 
 ## Privacy model
 

@@ -74,7 +74,8 @@ function Navigation({
 	const isActive = (to: string) =>
 		to === "/"
 			? pathname === "/" || pathname.startsWith("/passages")
-			: pathname.startsWith(to);
+			: pathname.startsWith(to) ||
+				(to === "/vocabulary" && pathname.startsWith("/pairs"));
 
 	const handleSignOut = async () => {
 		await signOutFn();

@@ -3,6 +3,7 @@ import type {
 	DictionaryPart,
 	DictionarySense,
 } from "@/lib/types";
+import { fetchJson } from "@/server/fetch-json.server";
 
 /**
  * Word data from two free, key-less sources, both built on Wiktionary:
@@ -13,8 +14,6 @@ import type {
 
 const DICTIONARY_API = "https://freedictionaryapi.com/api/v1/entries/en/";
 const WIKTIONARY_API = "https://en.wiktionary.org/w/api.php";
-const USER_AGENT = "passage-reader/0.1 (dictionary lookup)";
-const REQUEST_TIMEOUT_MS = 8_000;
 
 const MAX_PARTS = 4;
 const MAX_SENSES_PER_PART = 3;
@@ -49,18 +48,6 @@ function remember(key: string, value: DictionaryEntry | null) {
 		if (oldest !== undefined) cache.delete(oldest);
 	}
 	cache.set(key, value);
-}
-
-async function fetchJson(url: string): Promise<unknown | null> {
-	const response = await fetch(url, {
-		headers: { accept: "application/json", "user-agent": USER_AGENT },
-		signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-	});
-	if (response.status === 404) return null;
-	if (!response.ok) {
-		throw new Error(`Dictionary request failed with status ${response.status}`);
-	}
-	return response.json();
 }
 
 async function fetchEntries(word: string): Promise<RawEntry[]> {

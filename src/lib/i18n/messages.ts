@@ -129,6 +129,13 @@ const en = {
 		tryAgain: "Try again",
 		sheetTitle: "Word details",
 		sheetDescription: "Meaning, origin and related words",
+		usedWith: "Used with",
+		family: "Word family",
+		rootNote: (root: string, meaning: string | null) =>
+			meaning ? `From the root ${root}, “${meaning}”` : `From the root ${root}`,
+		sameRoot: "Same root",
+		derived: "Built from it",
+		related: "Related",
 		// Part of speech labels arrive in English from the dictionary.
 		partOfSpeech: (label: string) => label,
 	},
@@ -183,6 +190,28 @@ const en = {
 		noMatch: (term: string) => `No saved word matches “${term}”`,
 		selectTitle: "Select a word",
 		selectBody: "Its full entry opens here, with the sentence you found it in",
+		matchPairs: "Match pairs",
+	},
+	pairs: {
+		title: "Word pairs",
+		description: (words: number) =>
+			`${plural(words, "saved word")} with common partners`,
+		instruction: "Tap a word, then the word it is usually used with",
+		round: (current: number, total: number) =>
+			`Round ${count(current)} of ${count(total)}`,
+		yourWords: "Your words",
+		partners: "Partners",
+		wrong: "Not a usual pair. Try another",
+		matched: "Matched",
+		nextRound: "Next round",
+		finish: "Finish",
+		doneTitle: "All pairs matched",
+		doneBody: (pairs: number) => `${plural(pairs, "pair")} matched`,
+		again: "Play again",
+		backToVocabulary: "Back to vocabulary",
+		emptyTitle: "Not enough words yet",
+		emptyBody: (minimum: number) =>
+			`Save at least ${count(minimum)} words to practice their partners. A word's partners are listed on its card under “Used with”.`,
 	},
 	errors: {
 		notFoundTitle: "Page not found",
@@ -318,6 +347,15 @@ const ko: Messages = {
 		tryAgain: "다시 시도",
 		sheetTitle: "단어 정보",
 		sheetDescription: "뜻, 어원, 관련 단어",
+		usedWith: "짝꿍 단어",
+		family: "단어 가족",
+		rootNote: (root, meaning) =>
+			meaning
+				? `어근 ${root} (“${meaning}”)에서 나온 단어입니다`
+				: `어근 ${root}에서 나온 단어입니다`,
+		sameRoot: "같은 뿌리",
+		derived: "파생어",
+		related: "관련어",
 		partOfSpeech: (label) =>
 			KOREAN_PARTS_OF_SPEECH[label.toLowerCase()] ?? label,
 	},
@@ -372,6 +410,26 @@ const ko: Messages = {
 		noMatch: (term) => `“${term}” 검색 결과가 없습니다`,
 		selectTitle: "단어를 선택하세요",
 		selectBody: "단어 정보와 단어가 나온 문장이 여기에 열립니다",
+		matchPairs: "짝꿍 맞추기",
+	},
+	pairs: {
+		title: "짝꿍 맞추기",
+		description: (words) => `짝꿍 단어가 있는 저장 단어 ${count(words)}개`,
+		instruction: "단어를 누른 뒤, 함께 자주 쓰는 단어를 누르세요",
+		round: (current, total) => `${count(total)}라운드 중 ${count(current)}번째`,
+		yourWords: "내 단어",
+		partners: "짝꿍",
+		wrong: "자주 쓰는 짝이 아닙니다. 다른 단어를 골라 보세요",
+		matched: "맞춘 짝",
+		nextRound: "다음 라운드",
+		finish: "완료",
+		doneTitle: "모든 짝 완성",
+		doneBody: (pairs) => `짝 ${count(pairs)}개를 맞췄습니다`,
+		again: "다시 하기",
+		backToVocabulary: "단어장으로 돌아가기",
+		emptyTitle: "아직 단어가 부족합니다",
+		emptyBody: (minimum) =>
+			`단어를 ${count(minimum)}개 이상 저장하면 짝꿍 연습을 할 수 있습니다. 짝꿍 단어는 단어 카드의 ‘짝꿍 단어’에서 볼 수 있습니다.`,
 	},
 	errors: {
 		notFoundTitle: "페이지를 찾을 수 없습니다",
