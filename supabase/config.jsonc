@@ -389,10 +389,9 @@
         // DO NOT commit your OAuth provider secret to git. Use environment variable substitution instead:
         "secret": "env(SUPABASE_AUTH_EXTERNAL_DISCORD_SECRET)"
       },
-      // Prepared for later: set "enabled" to true and provide the credentials, then flip
-      // `google.enabled` in src/lib/auth-providers.ts so the sign-in button becomes active.
+      // The sign-in button for each provider is switched on in src/lib/auth-providers.ts.
       "google": {
-        "enabled": false,
+        "enabled": true,
         "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
         "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
         // Required for local sign in with Google auth.

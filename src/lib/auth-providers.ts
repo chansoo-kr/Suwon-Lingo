@@ -1,14 +1,17 @@
 /**
- * OAuth providers offered on the sign-in page.
+ * OAuth providers offered on the sign-in page, in the order their buttons appear.
  *
  * Sign-in is OAuth only. A provider with `enabled: false` is rendered as an inactive button and
- * rejected by the server. To switch Google on later: enable the provider in Supabase (dashboard
- * or `supabase/config.jsonc`) and set `enabled: true` here.
+ * rejected by the server. Each enabled provider must also be enabled in Supabase (dashboard, or
+ * `supabase/config.jsonc` for the local stack).
  */
-export const AUTH_PROVIDERS = {
+export const AUTH_PROVIDERS: Record<
+	"discord" | "google",
+	{ label: string; enabled: boolean }
+> = {
 	discord: { label: "Discord", enabled: true },
-	google: { label: "Google", enabled: false },
-} as const;
+	google: { label: "Google", enabled: true },
+};
 
 export type AuthProviderId = keyof typeof AUTH_PROVIDERS;
 

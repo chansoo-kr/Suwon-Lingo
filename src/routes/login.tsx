@@ -83,13 +83,14 @@ function LoginPage() {
 					</div>
 
 					<div className="flex w-full max-w-[360px] flex-col gap-3">
-						{AUTH_PROVIDER_IDS.map((provider) => {
+						{AUTH_PROVIDER_IDS.map((provider, index) => {
 							const { label, enabled } = AUTH_PROVIDERS[provider];
 							const Icon = PROVIDER_ICONS[provider];
 							return (
 								<Button
 									key={provider}
-									variant={enabled ? "default" : "outline"}
+									// One primary action: the first provider. The others are secondary.
+									variant={enabled && index === 0 ? "default" : "outline"}
 									disabled={!enabled || pending !== null}
 									onClick={() => signIn(provider)}
 									className="h-12 justify-start gap-3 px-4 text-[15px]"

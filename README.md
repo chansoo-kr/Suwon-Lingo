@@ -57,8 +57,8 @@ shown as they are.
   the session lives in HTTP-only cookies.
 - Every table has row level security with owner-only policies, the `anon` role has no access,
   and every server function checks the session before touching data.
-- Sign-in is OAuth only. Discord is active; Google is prepared and switched off in
-  `src/lib/auth-providers.ts` and `supabase/config.jsonc`.
+- Sign-in is OAuth only, through Discord or Google. The providers are listed in
+  `src/lib/auth-providers.ts`.
 
 ## Setup
 
@@ -137,9 +137,12 @@ supabase/
   config.jsonc       local stack and auth provider configuration
 ```
 
-## Enabling Google sign-in later
+## Adding or removing a sign-in provider
 
-1. Create OAuth credentials in Google Cloud and add the same Supabase callback URL.
-2. Enable the Google provider in the Supabase dashboard, or set `auth.external.google.enabled`
-   to `true` in `supabase/config.jsonc` and add the credentials to `supabase/.env`.
-3. Set `google.enabled` to `true` in `src/lib/auth-providers.ts`.
+1. Create OAuth credentials with the provider and add the Supabase callback URL
+   (`https://<project-ref>.supabase.co/auth/v1/callback`) to them.
+2. Enable the provider in the Supabase dashboard. For the local stack, set
+   `auth.external.<provider>.enabled` in `supabase/config.jsonc` and add the credentials to
+   `supabase/.env`.
+3. Set the provider's `enabled` flag in `src/lib/auth-providers.ts`. A provider that is listed
+   but not enabled shows as an inactive button.
