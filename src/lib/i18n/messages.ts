@@ -89,6 +89,14 @@ const en = {
 			`${plural(sentences, "sentence")}. The limit is ${count(limit)}, split the text into parts`,
 		saveFailed: "Could not save the passage",
 	},
+	editPassage: {
+		title: "Edit passage",
+		description:
+			"Sentences you leave unchanged keep their progress. Changed ones start over",
+		sharedNote: "The share link shows the changes too",
+		save: "Save changes",
+		saveFailed: "Could not save the changes",
+	},
 	passage: {
 		back: "Library",
 		meta: (sentences: number, done: number) =>
@@ -98,6 +106,7 @@ const en = {
 		stop: "Stop",
 		practice: "Practice sentences",
 		more: "More actions",
+		edit: "Edit passage",
 		delete: "Delete passage",
 		deleteTitle: "Delete this passage?",
 		deleteBody: (title: string, sentences: number) =>
@@ -347,6 +356,14 @@ const ko: Messages = {
 			`문장 ${count(sentences)}개. 최대 ${count(limit)}개까지 저장할 수 있으니 글을 나눠 주세요`,
 		saveFailed: "지문을 저장하지 못했습니다",
 	},
+	editPassage: {
+		title: "지문 수정",
+		description:
+			"바꾸지 않은 문장은 진행 상황이 유지되고, 바뀐 문장은 처음부터 다시 시작합니다",
+		sharedNote: "공유 링크에도 변경 내용이 반영됩니다",
+		save: "변경 저장",
+		saveFailed: "변경 내용을 저장하지 못했습니다",
+	},
 	passage: {
 		back: "내 지문",
 		meta: (sentences, done) =>
@@ -356,6 +373,7 @@ const ko: Messages = {
 		stop: "정지",
 		practice: "문장 연습",
 		more: "더 보기",
+		edit: "지문 수정",
 		delete: "지문 삭제",
 		deleteTitle: "이 지문을 삭제할까요?",
 		deleteBody: (title, sentences) =>

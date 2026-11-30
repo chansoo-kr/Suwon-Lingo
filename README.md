@@ -10,6 +10,10 @@ synonyms and antonyms, then rebuild each sentence from shuffled pieces until it 
    one sentence per line, so the split can be read and corrected in the text itself; every line
    is then shown as its own paragraph. The checkbox under the text turns this off, and the
    choice is remembered in the browser.
+
+   **Edit passage** in the passage's menu opens the same form with the stored title and text.
+   Saving splits the text again. A sentence whose text did not change keeps its progress, a new
+   or changed one starts unrebuilt, and saved words stay in the vocabulary.
 2. **Read and tap.** Every word is tappable. Its card shows pronunciation, definitions, Korean
    equivalents where the dictionary has them, the word's origin, synonyms and antonyms. Inflected
    forms resolve to their base word ("running" opens "run"). Opening a card saves
@@ -38,7 +42,8 @@ synonyms and antonyms, then rebuild each sentence from shuffled pieces until it 
    own library with **Add to my library**. A copy keeps the sentence split and starts with no
    progress. Only the title and the text are shared, never your saved words or your progress.
    **Stop sharing** turns the link off: it stops working, copies that were already added stay
-   where they are, and sharing the passage again creates a different link.
+   where they are, and sharing the passage again creates a different link. Edits to a shared
+   passage show on its link; copies that were already added do not change.
 
 Listening uses the browser's built-in speech synthesis, so no audio leaves the device.
 
@@ -144,7 +149,8 @@ src/
                      signed-in area under _app
   functions/         server functions (auth, passages, sharing, study, vocabulary)
   server/            server-only code: Supabase client, auth middleware, dictionary lookup
-  components/        app shell, passage reader, word card, sentence quiz, share dialog, shadcn/ui
+  components/        app shell, passage form and reader, word card, sentence quiz, share dialog,
+                     shadcn/ui
   lib/               shared text logic (sentence splitting, tiles), types, interface text (i18n)
 supabase/
   migrations/        database schema, row level security and functions

@@ -3,6 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import {
 	ArrowLeft,
 	Ellipsis,
+	Pencil,
 	Share2,
 	Square,
 	Trash2,
@@ -164,6 +165,15 @@ function PassagePage() {
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end">
+								<DropdownMenuItem asChild>
+									<Link
+										to="/passages/$passageId/edit"
+										params={{ passageId: passage.id }}
+									>
+										<Pencil strokeWidth={1.5} />
+										{t.passage.edit}
+									</Link>
+								</DropdownMenuItem>
 								<DropdownMenuItem
 									variant="destructive"
 									onSelect={() => setConfirmingDelete(true)}

@@ -88,6 +88,15 @@ export interface PassageDetail {
 	shareToken: string | null;
 }
 
+/** A passage as its owner entered it, for the edit form. */
+export interface PassageSource {
+	id: string;
+	title: string;
+	content: string;
+	/** True while the passage has a share link, which shows every edit. */
+	shared: boolean;
+}
+
 /** A passage as someone holding its share link sees it: the title and the text, nothing else. */
 export interface SharedPassage {
 	title: string;

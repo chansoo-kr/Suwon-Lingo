@@ -18,6 +18,7 @@ import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
 import { Route as ShareTokenRouteImport } from './routes/share/$token'
 import { Route as AppPassagesNewRouteImport } from './routes/_app/passages/new'
 import { Route as AppPassagesPassageIdIndexRouteImport } from './routes/_app/passages/$passageId/index'
+import { Route as AppPassagesPassageIdEditRouteImport } from './routes/_app/passages/$passageId/edit'
 import { Route as AppPassagesPassageIdPracticeRouteImport } from './routes/_app/passages/$passageId/practice'
 
 const AppRoute = AppRouteImport.update({
@@ -65,6 +66,12 @@ const AppPassagesPassageIdIndexRoute =
     path: '/passages/$passageId/',
     getParentRoute: () => AppRoute,
   } as any)
+const AppPassagesPassageIdEditRoute =
+  AppPassagesPassageIdEditRouteImport.update({
+    id: '/passages/$passageId/edit',
+    path: '/passages/$passageId/edit',
+    getParentRoute: () => AppRoute,
+  } as any)
 const AppPassagesPassageIdPracticeRoute =
   AppPassagesPassageIdPracticeRouteImport.update({
     id: '/passages/$passageId/practice',
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/share/$token': typeof ShareTokenRoute
   '/passages/new': typeof AppPassagesNewRoute
+  '/passages/$passageId/edit': typeof AppPassagesPassageIdEditRoute
   '/passages/$passageId/practice': typeof AppPassagesPassageIdPracticeRoute
   '/passages/$passageId/': typeof AppPassagesPassageIdIndexRoute
 }
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/share/$token': typeof ShareTokenRoute
   '/': typeof AppIndexRoute
   '/passages/new': typeof AppPassagesNewRoute
+  '/passages/$passageId/edit': typeof AppPassagesPassageIdEditRoute
   '/passages/$passageId/practice': typeof AppPassagesPassageIdPracticeRoute
   '/passages/$passageId': typeof AppPassagesPassageIdIndexRoute
 }
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/share/$token': typeof ShareTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/passages/new': typeof AppPassagesNewRoute
+  '/_app/passages/$passageId/edit': typeof AppPassagesPassageIdEditRoute
   '/_app/passages/$passageId/practice': typeof AppPassagesPassageIdPracticeRoute
   '/_app/passages/$passageId/': typeof AppPassagesPassageIdIndexRoute
 }
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/share/$token'
     | '/passages/new'
+    | '/passages/$passageId/edit'
     | '/passages/$passageId/practice'
     | '/passages/$passageId/'
   fileRoutesByTo: FileRoutesByTo
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/share/$token'
     | '/'
     | '/passages/new'
+    | '/passages/$passageId/edit'
     | '/passages/$passageId/practice'
     | '/passages/$passageId'
   id:
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/share/$token'
     | '/_app/'
     | '/_app/passages/new'
+    | '/_app/passages/$passageId/edit'
     | '/_app/passages/$passageId/practice'
     | '/_app/passages/$passageId/'
   fileRoutesById: FileRoutesById
@@ -216,6 +229,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppPassagesPassageIdIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/passages/$passageId/edit': {
+      id: '/_app/passages/$passageId/edit'
+      path: '/passages/$passageId/edit'
+      fullPath: '/passages/$passageId/edit'
+      preLoaderRoute: typeof AppPassagesPassageIdEditRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/passages/$passageId/practice': {
       id: '/_app/passages/$passageId/practice'
       path: '/passages/$passageId/practice'
@@ -231,6 +251,7 @@ interface AppRouteChildren {
   AppVocabularyRoute: typeof AppVocabularyRoute
   AppIndexRoute: typeof AppIndexRoute
   AppPassagesNewRoute: typeof AppPassagesNewRoute
+  AppPassagesPassageIdEditRoute: typeof AppPassagesPassageIdEditRoute
   AppPassagesPassageIdPracticeRoute: typeof AppPassagesPassageIdPracticeRoute
   AppPassagesPassageIdIndexRoute: typeof AppPassagesPassageIdIndexRoute
 }
@@ -240,6 +261,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppVocabularyRoute: AppVocabularyRoute,
   AppIndexRoute: AppIndexRoute,
   AppPassagesNewRoute: AppPassagesNewRoute,
+  AppPassagesPassageIdEditRoute: AppPassagesPassageIdEditRoute,
   AppPassagesPassageIdPracticeRoute: AppPassagesPassageIdPracticeRoute,
   AppPassagesPassageIdIndexRoute: AppPassagesPassageIdIndexRoute,
 }
