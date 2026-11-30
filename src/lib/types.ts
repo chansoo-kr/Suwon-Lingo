@@ -84,6 +84,17 @@ export interface PassageDetail {
 	sentences: PassageSentence[];
 	/** Normalized word forms the learner has saved, used to mark words in the text. */
 	savedForms: string[];
+	/** Token of the passage's share link, or null while it is not shared. */
+	shareToken: string | null;
+}
+
+/** A passage as someone holding its share link sees it: the title and the text, nothing else. */
+export interface SharedPassage {
+	title: string;
+	/** Sentences in reading order, each with its zero-based paragraph index. */
+	sentences: { paragraph: number; text: string }[];
+	/** The viewer's own passage when they are the one who shared it, otherwise null. */
+	ownPassageId: string | null;
 }
 
 export interface VocabularyWord {

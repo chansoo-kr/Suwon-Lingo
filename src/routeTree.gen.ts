@@ -15,6 +15,7 @@ import { Route as AppIndexRouteImport } from './routes/_app/index'
 import { Route as AppPairsRouteImport } from './routes/_app/pairs'
 import { Route as AppVocabularyRouteImport } from './routes/_app/vocabulary'
 import { Route as AuthCallbackRouteImport } from './routes/auth/callback'
+import { Route as ShareTokenRouteImport } from './routes/share/$token'
 import { Route as AppPassagesNewRouteImport } from './routes/_app/passages/new'
 import { Route as AppPassagesPassageIdIndexRouteImport } from './routes/_app/passages/$passageId/index'
 import { Route as AppPassagesPassageIdPracticeRouteImport } from './routes/_app/passages/$passageId/practice'
@@ -48,6 +49,11 @@ const AuthCallbackRoute = AuthCallbackRouteImport.update({
   path: '/auth/callback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShareTokenRoute = ShareTokenRouteImport.update({
+  id: '/share/$token',
+  path: '/share/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppPassagesNewRoute = AppPassagesNewRouteImport.update({
   id: '/passages/new',
   path: '/passages/new',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/pairs': typeof AppPairsRoute
   '/vocabulary': typeof AppVocabularyRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/share/$token': typeof ShareTokenRoute
   '/passages/new': typeof AppPassagesNewRoute
   '/passages/$passageId/practice': typeof AppPassagesPassageIdPracticeRoute
   '/passages/$passageId/': typeof AppPassagesPassageIdIndexRoute
@@ -81,6 +88,7 @@ export interface FileRoutesByTo {
   '/pairs': typeof AppPairsRoute
   '/vocabulary': typeof AppVocabularyRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/share/$token': typeof ShareTokenRoute
   '/': typeof AppIndexRoute
   '/passages/new': typeof AppPassagesNewRoute
   '/passages/$passageId/practice': typeof AppPassagesPassageIdPracticeRoute
@@ -93,6 +101,7 @@ export interface FileRoutesById {
   '/_app/pairs': typeof AppPairsRoute
   '/_app/vocabulary': typeof AppVocabularyRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/share/$token': typeof ShareTokenRoute
   '/_app/': typeof AppIndexRoute
   '/_app/passages/new': typeof AppPassagesNewRoute
   '/_app/passages/$passageId/practice': typeof AppPassagesPassageIdPracticeRoute
@@ -106,6 +115,7 @@ export interface FileRouteTypes {
     | '/pairs'
     | '/vocabulary'
     | '/auth/callback'
+    | '/share/$token'
     | '/passages/new'
     | '/passages/$passageId/practice'
     | '/passages/$passageId/'
@@ -115,6 +125,7 @@ export interface FileRouteTypes {
     | '/pairs'
     | '/vocabulary'
     | '/auth/callback'
+    | '/share/$token'
     | '/'
     | '/passages/new'
     | '/passages/$passageId/practice'
@@ -126,6 +137,7 @@ export interface FileRouteTypes {
     | '/_app/pairs'
     | '/_app/vocabulary'
     | '/auth/callback'
+    | '/share/$token'
     | '/_app/'
     | '/_app/passages/new'
     | '/_app/passages/$passageId/practice'
@@ -136,6 +148,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   LoginRoute: typeof LoginRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
+  ShareTokenRoute: typeof ShareTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -180,6 +193,13 @@ declare module '@tanstack/react-router' {
       path: '/auth/callback'
       fullPath: '/auth/callback'
       preLoaderRoute: typeof AuthCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/share/$token': {
+      id: '/share/$token'
+      path: '/share/$token'
+      fullPath: '/share/$token'
+      preLoaderRoute: typeof ShareTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/passages/new': {
@@ -230,6 +250,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   LoginRoute: LoginRoute,
   AuthCallbackRoute: AuthCallbackRoute,
+  ShareTokenRoute: ShareTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

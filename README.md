@@ -30,6 +30,12 @@ synonyms and antonyms, then rebuild each sentence from shuffled pieces until it 
 
    A sentence counts as rebuilt once it has been arranged correctly. The library shows how many
    sentences of each passage are rebuilt, and practice resumes at the first one that is not.
+4. **Share a passage.** **Share** on a passage page creates a link to it. Anyone who has the
+   link can read the passage without an account, and a signed-in reader can add a copy to their
+   own library with **Add to my library**. A copy keeps the sentence split and starts with no
+   progress. Only the title and the text are shared, never your saved words or your progress.
+   **Stop sharing** turns the link off: it stops working, copies that were already added stay
+   where they are, and sharing the passage again creates a different link.
 
 Listening uses the browser's built-in speech synthesis, so no audio leaves the device.
 
@@ -55,8 +61,12 @@ shown as they are.
 
 - Supabase is only reached from the server. The browser never receives a Supabase key or token;
   the session lives in HTTP-only cookies.
-- Every table has row level security with owner-only policies, the `anon` role has no access,
-  and every server function checks the session before touching data.
+- Every table has row level security with owner-only policies, the `anon` role has no access
+  to any table, and every server function checks the session before touching data.
+- The one exception is a passage its owner shared. A share link carries a random token, and the
+  database function `get_shared_passage` returns the title and text of the passage with that
+  token to whoever asks, signed in or not. It is the only thing `anon` may call. A passage has
+  no token until its owner creates a link, and loses it when they stop sharing.
 - Sign-in is OAuth only, through Discord or Google. The providers are listed in
   `src/lib/auth-providers.ts`.
 
@@ -127,10 +137,11 @@ pnpm dev        # http://localhost:3000
 
 ```
 src/
-  routes/            pages: login, auth callback, and the signed-in area under _app
-  functions/         server functions (auth, passages, study, vocabulary)
+  routes/            pages: login, auth callback, shared passages under share, and the
+                     signed-in area under _app
+  functions/         server functions (auth, passages, sharing, study, vocabulary)
   server/            server-only code: Supabase client, auth middleware, dictionary lookup
-  components/        app shell, passage reader, word card, sentence quiz, shadcn/ui
+  components/        app shell, passage reader, word card, sentence quiz, share dialog, shadcn/ui
   lib/               shared text logic (sentence splitting, tiles), types, interface text (i18n)
 supabase/
   migrations/        database schema, row level security and functions

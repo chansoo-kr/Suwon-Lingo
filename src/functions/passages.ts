@@ -42,7 +42,7 @@ export const getPassage = createServerFn({ method: "GET" })
 		const [passage, sentences, vocabulary] = await Promise.all([
 			supabase
 				.from("passages")
-				.select("id, title, created_at")
+				.select("id, title, created_at, share_token")
 				.eq("id", data.id)
 				.maybeSingle(),
 			supabase
@@ -70,6 +70,7 @@ export const getPassage = createServerFn({ method: "GET" })
 				completed: row.completed_at !== null,
 			})),
 			savedForms: (vocabulary.data ?? []).flatMap((row) => row.forms ?? []),
+			shareToken: passage.data.share_token,
 		};
 	});
 

@@ -13,6 +13,7 @@ import {
 import { useI18n, useSetLocale } from "@/lib/i18n/context";
 import { LOCALE_NAMES, LOCALES } from "@/lib/i18n/messages";
 import { currentUserQuery } from "@/lib/queries";
+import { SHARE_TOKEN_PATTERN } from "@/lib/sharing";
 
 const PROVIDER_ICONS: Record<
 	AuthProviderId,
@@ -23,10 +24,18 @@ const PROVIDER_ICONS: Record<
 };
 
 export const Route = createFileRoute("/login")({
-	validateSearch: z.object({ error: z.string().optional() }),
-	beforeLoad: async ({ context }) => {
+	validateSearch: z.object({
+		error: z.string().optional(),
+		// Present when the visitor came from a shared link; sign-in returns them to it.
+		share: z.string().regex(SHARE_TOKEN_PATTERN).optional().catch(undefined),
+	}),
+	beforeLoad: async ({ context, search }) => {
 		const user = await context.queryClient.ensureQueryData(currentUserQuery);
-		if (user) throw redirect({ to: "/" });
+		if (!user) return;
+		if (search.share) {
+			throw redirect({ to: "/share/$token", params: { token: search.share } });
+		}
+		throw redirect({ to: "/" });
 	},
 	component: LoginPage,
 });
@@ -34,7 +43,7 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
 	const { t, locale } = useI18n();
 	const setLocale = useSetLocale();
-	const { error } = Route.useSearch();
+	const { error, share } = Route.useSearch();
 	const startSignIn = useServerFn(startOAuthSignIn);
 	const [pending, setPending] = useState<AuthProviderId | null>(null);
 	const [failed, setFailed] = useState(Boolean(error));
@@ -43,7 +52,7 @@ function LoginPage() {
 		setPending(provider);
 		setFailed(false);
 		try {
-			const { url } = await startSignIn({ data: { provider } });
+			const { url } = await startSignIn({ data: { provider, share } });
 			window.location.assign(url);
 		} catch {
 			setFailed(true);

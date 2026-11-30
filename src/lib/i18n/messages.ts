@@ -42,7 +42,7 @@ const en = {
 		comingSoon: "Coming soon",
 		failed: "Sign-in did not complete. Try again",
 		privacy:
-			"Your passages, words and progress are visible only to your account",
+			"Passages, words and progress are private to your account. A passage is shared only if you create a link for it",
 	},
 	library: {
 		title: "Library",
@@ -73,7 +73,7 @@ const en = {
 	newPassage: {
 		title: "New passage",
 		description:
-			"Paste the text you want to study. It stays private to your account",
+			"Paste the text you want to study. It stays private until you share it by link",
 		fieldTitle: "Title",
 		fieldPassage: "Passage",
 		titlePlaceholder: "Hwaseong in April",
@@ -109,6 +109,42 @@ const en = {
 			"Its meaning, origin, synonyms and antonyms open here. Press Save word to keep it in your vocabulary. Saved words stay ",
 		tapMarked: "marked",
 		tapAfter: " in the text.",
+	},
+	share: {
+		action: "Share",
+		title: "Share this passage",
+		offBody:
+			"Create a link to send this passage to someone. Anyone with the link can read it and add a copy to their own library. Your saved words and progress are not shared.",
+		onBody:
+			"Anyone with this link can read the passage and add a copy to their own library. Your saved words and progress are not shared.",
+		create: "Create link",
+		linkLabel: "Link to this passage",
+		copy: "Copy link",
+		copied: "Copied",
+		copyFailed: "Could not copy the link. Select it and copy it by hand",
+		stop: "Stop sharing",
+		stopNote: "Copies people already added stay in their libraries",
+		createFailed: "Could not create the link",
+		stopFailed: "Could not turn the link off",
+		close: "Close",
+		// Shown next to the passage's other facts while its link is on.
+		status: "shared by link",
+		// The page a share link opens.
+		eyebrow: "Shared passage",
+		add: "Add to my library",
+		signInToAdd: "Sign in to add",
+		open: "Open in my library",
+		ownNote: "You shared this passage",
+		addFailed: "Could not add the passage",
+		studyTitle: "Study it in your library",
+		// The three parts surround the word that carries the highlighter mark.
+		studyBefore:
+			"Adding makes a copy that is yours. Tap any word for its meaning and origin, and the words you save stay ",
+		studyMarked: "marked",
+		studyAfter: ". Then rebuild each sentence from memory.",
+		goneTitle: "This link no longer works",
+		goneBody: "The passage was deleted, or its owner stopped sharing it",
+		goneAction: "Open Suwon Lingo",
 	},
 	word: {
 		back: "Back",
@@ -263,7 +299,8 @@ const ko: Messages = {
 		continueWith: (provider) => `${provider}로 계속하기`,
 		comingSoon: "준비 중",
 		failed: "로그인이 완료되지 않았습니다. 다시 시도해 주세요",
-		privacy: "지문과 단어, 진행 상황은 내 계정에서만 볼 수 있습니다",
+		privacy:
+			"지문과 단어, 진행 상황은 내 계정에서만 볼 수 있습니다. 지문은 링크를 만들었을 때만 공유됩니다",
 	},
 	library: {
 		title: "내 지문",
@@ -292,7 +329,8 @@ const ko: Messages = {
 	},
 	newPassage: {
 		title: "새 지문",
-		description: "공부할 글을 붙여 넣으세요. 내 계정에서만 볼 수 있습니다",
+		description:
+			"공부할 글을 붙여 넣으세요. 링크로 공유하기 전까지는 내 계정에서만 볼 수 있습니다",
 		fieldTitle: "제목",
 		fieldPassage: "지문",
 		titlePlaceholder: "4월의 화성",
@@ -327,6 +365,39 @@ const ko: Messages = {
 			"뜻, 어원, 유의어와 반의어가 여기에 열립니다. ‘단어 저장’을 누르면 단어장에 담기고, 저장한 단어는 지문에 ",
 		tapMarked: "표시",
 		tapAfter: "됩니다.",
+	},
+	share: {
+		action: "공유",
+		title: "지문 공유",
+		offBody:
+			"링크를 만들어 이 지문을 보낼 수 있습니다. 링크가 있는 사람은 누구나 지문을 읽고 자기 계정에 복사해 갈 수 있습니다. 저장한 단어와 진행 상황은 공유되지 않습니다.",
+		onBody:
+			"이 링크가 있는 사람은 누구나 지문을 읽고 자기 계정에 복사해 갈 수 있습니다. 저장한 단어와 진행 상황은 공유되지 않습니다.",
+		create: "링크 만들기",
+		linkLabel: "이 지문의 링크",
+		copy: "링크 복사",
+		copied: "복사됨",
+		copyFailed: "링크를 복사하지 못했습니다. 직접 선택해서 복사해 주세요",
+		stop: "공유 중지",
+		stopNote: "이미 복사해 간 지문은 그대로 남습니다",
+		createFailed: "링크를 만들지 못했습니다",
+		stopFailed: "공유를 중지하지 못했습니다",
+		close: "닫기",
+		status: "링크 공유 중",
+		eyebrow: "공유된 지문",
+		add: "내 지문에 추가",
+		signInToAdd: "로그인하고 추가",
+		open: "내 지문에서 열기",
+		ownNote: "내가 공유한 지문",
+		addFailed: "지문을 추가하지 못했습니다",
+		studyTitle: "내 지문에 추가해 공부하기",
+		studyBefore:
+			"추가하면 내 계정에 사본이 생깁니다. 단어를 눌러 뜻과 어원을 확인하고, 저장한 단어는 지문에 ",
+		studyMarked: "표시",
+		studyAfter: "됩니다. 그다음 문장을 기억으로 다시 맞춰 보세요.",
+		goneTitle: "더 이상 열 수 없는 링크입니다",
+		goneBody: "지문이 삭제되었거나 공유가 중지되었습니다",
+		goneAction: "Suwon Lingo 열기",
 	},
 	word: {
 		back: "뒤로",

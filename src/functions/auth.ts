@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { AUTH_PROVIDER_IDS, AUTH_PROVIDERS } from "@/lib/auth-providers";
+import { SHARE_TOKEN_PATTERN } from "@/lib/sharing";
 import type { CurrentUser } from "@/lib/types";
+import { rememberSharedLink } from "@/server/share-return.server";
 import {
 	getAppOrigin,
 	getSupabaseServerClient,
@@ -15,7 +17,11 @@ export const getCurrentUser = createServerFn({ method: "GET" }).handler(
 	},
 );
 
-const signInInput = z.object({ provider: z.enum(AUTH_PROVIDER_IDS) });
+const signInInput = z.object({
+	provider: z.enum(AUTH_PROVIDER_IDS),
+	/** Token of the shared link the visitor is signing in from, to return to it afterwards. */
+	share: z.string().regex(SHARE_TOKEN_PATTERN).optional(),
+});
 
 /**
  * Starts the OAuth flow and returns the provider URL to send the browser to. The PKCE verifier
@@ -36,6 +42,7 @@ export const startOAuthSignIn = createServerFn({ method: "POST" })
 		if (error || !oauth.url) {
 			throw new Error("Could not start sign-in. Try again in a moment.");
 		}
+		rememberSharedLink(data.share);
 		return { url: oauth.url };
 	});
 

@@ -1,9 +1,17 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Ellipsis, Square, Trash2, Volume2 } from "lucide-react";
+import {
+	ArrowLeft,
+	Ellipsis,
+	Share2,
+	Square,
+	Trash2,
+	Volume2,
+} from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { PassageReader } from "@/components/passage-reader";
+import { ShareDialog } from "@/components/share-dialog";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -41,6 +49,8 @@ function PassagePage() {
 		() => new Set(passage.savedForms),
 	);
 	const [confirmingDelete, setConfirmingDelete] = useState(false);
+	const [shareToken, setShareToken] = useState(passage.shareToken);
+	const [sharing, setSharing] = useState(false);
 	const [isReading, setIsReading] = useState(false);
 	const [speechReady, setSpeechReady] = useState(false);
 
@@ -105,6 +115,7 @@ function PassagePage() {
 							<time dateTime={passage.createdAt} suppressHydrationWarning>
 								{t.passage.added(formatDate(passage.createdAt))}
 							</time>
+							{shareToken && ` · ${t.share.status}`}
 						</p>
 					</div>
 					<div className="flex items-center gap-2">
@@ -120,9 +131,20 @@ function PassagePage() {
 								) : (
 									<Volume2 strokeWidth={1.5} />
 								)}
-								{isReading ? t.passage.stop : t.passage.listen}
+								<span className="max-sm:sr-only">
+									{isReading ? t.passage.stop : t.passage.listen}
+								</span>
 							</Button>
 						)}
+						<Button
+							variant="outline"
+							size="lg"
+							className="px-3"
+							onClick={() => setSharing(true)}
+						>
+							<Share2 strokeWidth={1.5} />
+							<span className="max-sm:sr-only">{t.share.action}</span>
+						</Button>
 						<Button asChild size="lg" className="px-4">
 							<Link
 								to="/passages/$passageId/practice"
@@ -182,6 +204,14 @@ function PassagePage() {
 					}
 				/>
 			</div>
+
+			<ShareDialog
+				passageId={passage.id}
+				token={shareToken}
+				onTokenChange={setShareToken}
+				open={sharing}
+				onOpenChange={setSharing}
+			/>
 
 			<AlertDialog open={confirmingDelete} onOpenChange={setConfirmingDelete}>
 				<AlertDialogContent>
