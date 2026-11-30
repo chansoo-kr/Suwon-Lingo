@@ -1,9 +1,10 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/app-shell";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -13,12 +14,45 @@ import {
 	MAX_CONTENT_LENGTH,
 	MAX_SENTENCES,
 	MAX_TITLE_LENGTH,
+	sentencePerLine,
 	splitIntoSentences,
 } from "@/lib/text";
 
 export const Route = createFileRoute("/_app/passages/new")({
 	component: NewPassagePage,
 });
+
+const SPLIT_ON_PASTE_KEY = "suwon-lingo:split-on-paste";
+
+/**
+ * Whether pasted text is rewritten with one sentence per line. On unless the visitor turned it
+ * off in this browser. The saved choice is read after mount, so the server and the first client
+ * render agree.
+ */
+function useSplitOnPaste() {
+	const [enabled, setEnabled] = useState(true);
+
+	useEffect(() => {
+		try {
+			if (window.localStorage.getItem(SPLIT_ON_PASTE_KEY) === "off") {
+				setEnabled(false);
+			}
+		} catch {
+			// Storage can be blocked; the default stands.
+		}
+	}, []);
+
+	const change = (next: boolean) => {
+		setEnabled(next);
+		try {
+			window.localStorage.setItem(SPLIT_ON_PASTE_KEY, next ? "on" : "off");
+		} catch {
+			// The choice still holds for this visit.
+		}
+	};
+
+	return [enabled, change] as const;
+}
 
 function NewPassagePage() {
 	const { t } = useI18n();
@@ -27,6 +61,7 @@ function NewPassagePage() {
 	const [title, setTitle] = useState("");
 	const [content, setContent] = useState("");
 	const [isSaving, setIsSaving] = useState(false);
+	const [splitOnPaste, setSplitOnPaste] = useSplitOnPaste();
 
 	// The preview uses the same splitter as the server, so what is shown is what gets stored.
 	const deferredContent = useDeferredValue(content);
@@ -41,6 +76,22 @@ function NewPassagePage() {
 		content.trim().length > 0 &&
 		!tooManySentences &&
 		!isSaving;
+
+	const handlePaste = (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+		if (!splitOnPaste) return;
+		const lines = sentencePerLine(event.clipboardData.getData("text/plain"));
+		// A word or a single sentence is pasted as it is, with its own spacing.
+		if (!lines.includes("\n")) return;
+
+		event.preventDefault();
+		const field = event.currentTarget;
+		// Typing the text in through the browser keeps undo working and respects the length limit.
+		if (document.execCommand("insertText", false, lines)) return;
+
+		// Fallback for browsers without that command.
+		field.setRangeText(lines, field.selectionStart, field.selectionEnd, "end");
+		setContent(field.value.slice(0, MAX_CONTENT_LENGTH));
+	};
 
 	const handleSubmit = async (event: React.FormEvent) => {
 		event.preventDefault();
@@ -94,12 +145,26 @@ function NewPassagePage() {
 							lang="en"
 							value={content}
 							onChange={(event) => setContent(event.target.value)}
+							onPaste={handlePaste}
 							maxLength={MAX_CONTENT_LENGTH}
 							placeholder={t.newPassage.contentPlaceholder}
 							spellCheck={false}
 							className="min-h-[360px] resize-y p-4 font-serif text-[18px] leading-8 md:text-[18px]"
 							required
 						/>
+						<div className="flex items-center gap-2">
+							<Checkbox
+								id="split-on-paste"
+								checked={splitOnPaste}
+								onCheckedChange={(checked) => setSplitOnPaste(checked === true)}
+							/>
+							<Label
+								htmlFor="split-on-paste"
+								className="text-[14px] leading-5 font-normal text-subtle"
+							>
+								{t.newPassage.splitOnPaste}
+							</Label>
+						</div>
 					</div>
 
 					<div className="flex items-center gap-2">

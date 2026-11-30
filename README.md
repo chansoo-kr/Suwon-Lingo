@@ -6,7 +6,10 @@ synonyms and antonyms, then rebuild each sentence from shuffled pieces until it 
 ## How studying works
 
 1. **Add a passage.** The text is split into sentences on the server and stored with them in
-   one transaction. The form previews the split before you save.
+   one transaction. The form previews the split before you save. Pasted text is rewritten with
+   one sentence per line, so the split can be read and corrected in the text itself; every line
+   is then shown as its own paragraph. The checkbox under the text turns this off, and the
+   choice is remembered in the browser.
 2. **Read and tap.** Every word is tappable. Its card shows pronunciation, definitions, Korean
    equivalents where the dictionary has them, the word's origin, synonyms and antonyms. Inflected
    forms resolve to their base word ("running" opens "run"). Opening a card saves

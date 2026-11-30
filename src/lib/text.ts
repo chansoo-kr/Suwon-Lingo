@@ -74,6 +74,16 @@ export function splitIntoSentences(content: string): SentenceDraft[] {
 	);
 }
 
+/**
+ * Rewrites a text with every sentence on its own line, using the same split as
+ * `splitIntoSentences`. Each line then counts as its own paragraph when the passage is stored.
+ */
+export function sentencePerLine(content: string): string {
+	return splitIntoSentences(content)
+		.map((sentence) => sentence.text)
+		.join("\n");
+}
+
 export interface Token {
 	text: string;
 	/** True for a word that can be looked up, false for spaces and punctuation. */
